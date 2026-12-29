@@ -5,7 +5,7 @@ import { useEffect, useMemo, useRef } from "react";
 export function isSupabaseConfigured(): boolean {
   return Boolean(
     process.env.EXPO_PUBLIC_SUPABASE_URL &&
-    process.env.EXPO_PUBLIC_SUPABASE_ANON_KEY,
+    process.env.EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY,
   );
 }
 
@@ -24,7 +24,7 @@ export function useSupabase(): SupabaseClient | null {
 
   return useMemo(() => {
     const url = process.env.EXPO_PUBLIC_SUPABASE_URL;
-    const anonKey = process.env.EXPO_PUBLIC_SUPABASE_ANON_KEY;
+    const anonKey = process.env.EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY;
     if (!url || !anonKey || !isLoaded) return null;
 
     return createClient(url, anonKey, {

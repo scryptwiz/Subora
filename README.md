@@ -39,7 +39,7 @@ bun start
 | ----------------------------------- | --------------------------------- |
 | `EXPO_PUBLIC_CLERK_PUBLISHABLE_KEY` | Clerk Dashboard → API Keys        |
 | `EXPO_PUBLIC_SUPABASE_URL`          | Supabase → Project Settings → API |
-| `EXPO_PUBLIC_SUPABASE_ANON_KEY`     | Same as above                     |
+| `EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY`     | Same as above                     |
 
 ```bash
 bun run ios      # iOS
