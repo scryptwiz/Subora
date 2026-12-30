@@ -1,9 +1,9 @@
 import { usePreferences } from "@/contexts/preferences-context";
 import { useSubscriptions } from "@/contexts/subscriptions-context";
 import { useConvertedSpendTotals } from "@/hooks/use-converted-totals";
+import { useThemeColors } from "@/hooks/use-theme-colors";
 import { shareCsvContents } from "@/lib/share-csv";
 import { buildSubscriptionsExportCsv } from "@/lib/subscriptions-export-csv";
-import { getNativeDefault } from "@/theme/colors";
 import {
   BottomSheet,
   Button,
@@ -22,6 +22,7 @@ import {
   font,
   foregroundStyle,
   padding,
+  preferredColorScheme,
   presentationDetents,
   presentationDragIndicator,
 } from "@expo/ui/swift-ui/modifiers";
@@ -35,6 +36,7 @@ type Props = {
 };
 
 export function ExportDataModal({ visible, onClose }: Props) {
+  const { colors, scheme } = useThemeColors();
   const { subscriptions, configured } = useSubscriptions();
   const { displayCurrency } = usePreferences();
   const converted = useConvertedSpendTotals();
@@ -81,13 +83,14 @@ export function ExportDataModal({ visible, onClose }: Props) {
           padding({ top: 24, bottom: 0, horizontal: 24 }),
           presentationDragIndicator("visible"),
           presentationDetents(["medium"]),
+          preferredColorScheme(scheme),
         ]}
       >
         <VStack spacing={16} alignment="leading">
           <Text
             modifiers={[
-              font({ size: 20, weight: "bold" }),
-              foregroundStyle(getNativeDefault("text")),
+              font({ size: 20, weight: "medium" }),
+              foregroundStyle(colors.text),
             ]}
           >
             Export data
@@ -96,7 +99,7 @@ export function ExportDataModal({ visible, onClose }: Props) {
           <Text
             modifiers={[
               font({ size: 14 }),
-              foregroundStyle(getNativeDefault("secondaryText")),
+              foregroundStyle(colors.secondaryText),
             ]}
           >
             Download a CSV snapshot of your subscriptions plus a budget overview
@@ -109,7 +112,7 @@ export function ExportDataModal({ visible, onClose }: Props) {
             alignment="leading"
             modifiers={[
               padding({ all: 16 }),
-              background(getNativeDefault("secondaryBackground")),
+              background(colors.secondaryBackground),
               cornerRadius(16),
             ]}
           >
@@ -117,7 +120,7 @@ export function ExportDataModal({ visible, onClose }: Props) {
               <Text
                 modifiers={[
                   font({ size: 14, weight: "medium" }),
-                  foregroundStyle(getNativeDefault("text")),
+                  foregroundStyle(colors.text),
                 ]}
               >
                 Included in the file
@@ -127,7 +130,7 @@ export function ExportDataModal({ visible, onClose }: Props) {
             <Text
               modifiers={[
                 font({ size: 14 }),
-                foregroundStyle(getNativeDefault("secondaryText")),
+                foregroundStyle(colors.secondaryText),
                 fixedSize({ horizontal: false, vertical: true }),
                 padding({ leading: 8 }),
               ]}
@@ -154,7 +157,7 @@ export function ExportDataModal({ visible, onClose }: Props) {
             >
               <Spacer />
               <SwiftUIImage systemName="square.and.arrow.down" size={18} />
-              <Text modifiers={[font({ size: 16, weight: "bold" })]}>
+              <Text modifiers={[font({ size: 16, weight: "medium" })]}>
                 {exporting ? "Preparing…" : "Export CSV"}
               </Text>
               <Spacer />

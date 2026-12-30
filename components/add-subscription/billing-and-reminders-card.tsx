@@ -5,7 +5,7 @@ import {
 } from "@/components/add-subscription/form-fields";
 import { ReminderNotificationsNudge } from "@/components/add-subscription/reminder-notifications-nudge";
 import { ReminderOffsetChips } from "@/components/add-subscription/reminder-offset-chips";
-import { getNativeDefault } from "@/theme/colors";
+import { useThemeColors } from "@/hooks/use-theme-colors";
 import React from "react";
 import { StyleSheet, View } from "react-native";
 
@@ -26,10 +26,19 @@ export function BillingAndRemindersCard({
   reminderOffsets,
   onReminderOffsetsChange,
 }: BillingAndRemindersCardProps) {
+  const { colors } = useThemeColors();
   return (
     <View style={styles.container}>
       <FieldLabel icon="calendar" label="Billing" />
-      <View style={styles.card}>
+      <View
+        style={[
+          styles.card,
+          {
+            borderColor: colors.separator,
+            backgroundColor: colors.secondaryBackground,
+          },
+        ]}
+      >
         <DatePickerRow
           icon="calendar"
           title="Renewal date"
@@ -56,8 +65,6 @@ const styles = StyleSheet.create({
   card: {
     overflow: "hidden",
     borderRadius: 16,
-    borderWidth: 1,
-    borderColor: getNativeDefault("separator"),
-    backgroundColor: getNativeDefault("secondaryBackground"),
+    borderWidth: StyleSheet.hairlineWidth,
   },
 });

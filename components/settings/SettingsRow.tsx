@@ -1,4 +1,4 @@
-import { getNativeDefault } from "@/theme/colors";
+import { useThemeColors } from "@/hooks/use-theme-colors";
 import { Typography } from "@/theme/typography";
 import { Feather } from "@expo/vector-icons";
 import { Pressable, StyleSheet, Text, View } from "react-native";
@@ -18,32 +18,36 @@ export function SettingsRow({
   onPress,
   danger,
 }: RowProps) {
+  const { colors } = useThemeColors();
+
   return (
     <Pressable onPress={onPress} style={styles.row}>
       <View
         style={[
           styles.iconContainer,
-          danger ? styles.iconContainerDanger : styles.iconContainerDefault,
+          {
+            backgroundColor: danger ? colors.dangerMuted : colors.tertiaryBackground,
+          },
         ]}
       >
         <Feather
           name={icon}
           size={18}
-          color={danger ? "#F87171" : getNativeDefault("text")}
+          color={danger ? colors.danger : colors.secondaryText}
         />
       </View>
       <View style={styles.textContainer}>
-        <Text style={[styles.title, danger && styles.titleDanger]}>
+        <Text style={[styles.title, { color: danger ? colors.danger : colors.text }]}>
           {title}
         </Text>
-        {subtitle ? <Text style={styles.subtitle}>{subtitle}</Text> : null}
+        {subtitle ? (
+          <Text style={[styles.subtitle, { color: colors.secondaryText }]}>
+            {subtitle}
+          </Text>
+        ) : null}
       </View>
       {!danger ? (
-        <Feather
-          name="chevron-right"
-          size={18}
-          color={getNativeDefault("secondaryText")}
-        />
+        <Feather name="chevron-right" size={18} color={colors.mutedText} />
       ) : null}
     </Pressable>
   );
@@ -56,33 +60,23 @@ const styles = StyleSheet.create({
     gap: 16,
     paddingHorizontal: 16,
     paddingVertical: 16,
+    minHeight: 56,
   },
   iconContainer: {
-    height: 40,
-    width: 40,
+    height: 32,
+    width: 32,
     alignItems: "center",
     justifyContent: "center",
-    borderRadius: 12,
-  },
-  iconContainerDefault: {
-    backgroundColor: getNativeDefault("tertiaryBackground"),
-  },
-  iconContainerDanger: {
-    backgroundColor: "rgba(239, 68, 68, 0.1)",
+    borderRadius: 8,
   },
   textContainer: {
     flex: 1,
   },
   title: {
     ...Typography.bodyMedium,
-    color: getNativeDefault("text"),
-  },
-  titleDanger: {
-    color: "#F87171",
   },
   subtitle: {
     marginTop: 2,
     ...Typography.xs,
-    color: getNativeDefault("secondaryText"),
   },
 });

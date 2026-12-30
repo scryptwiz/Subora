@@ -1,4 +1,4 @@
-import { getNativeDefault } from "@/theme/colors";
+import { useThemeColors } from "@/hooks/use-theme-colors";
 import { Button, Host, Menu } from "@expo/ui/swift-ui";
 import { buttonStyle, foregroundStyle } from "@expo/ui/swift-ui/modifiers";
 import { isLiquidGlassAvailable } from "expo-glass-effect";
@@ -21,13 +21,14 @@ export function PeriodPill({
   options = ["month", "year", "all"],
   onChange,
 }: Props) {
+  const { scheme, colors } = useThemeColors();
   return (
-    <Host matchContents>
+    <Host colorScheme={scheme} matchContents>
       <Menu
         label={`${LABELS[value]}`}
         modifiers={[
           buttonStyle(isLiquidGlassAvailable() ? "glass" : "bordered"),
-          foregroundStyle(getNativeDefault("text")),
+          foregroundStyle(colors.text),
         ]}
       >
         {options.map((opt) => (

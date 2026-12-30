@@ -1,5 +1,5 @@
 import { FilterOption } from "@/app/(home)/(tabs)/subscriptions";
-import { getNativeDefault } from "@/theme/colors";
+import { useThemeColors } from "@/hooks/use-theme-colors";
 import { Typography } from "@/theme/typography";
 import { Pressable, StyleSheet, Text } from "react-native";
 
@@ -16,6 +16,8 @@ export default function FilterPill({
   options,
   onFilter,
 }: FilterPillProps) {
+  const { colors } = useThemeColors();
+
   return (
     <>
       {options.map((f) => {
@@ -26,13 +28,18 @@ export default function FilterPill({
             onPress={() => onFilter(f.id)}
             style={[
               styles.pill,
-              activeOption ? styles.activePill : styles.inactivePill,
+              {
+                borderColor: activeOption ? colors.text : colors.separator,
+                backgroundColor: activeOption
+                  ? colors.text
+                  : colors.secondaryBackground,
+              },
             ]}
           >
             <Text
               style={[
                 styles.text,
-                activeOption ? styles.activeText : styles.inactiveText,
+                { color: activeOption ? colors.background : colors.secondaryText },
               ]}
             >
               {f.label}
@@ -46,26 +53,14 @@ export default function FilterPill({
 
 const styles = StyleSheet.create({
   pill: {
-    borderRadius: 999,
-    borderWidth: 1,
+    borderRadius: 8,
+    borderWidth: StyleSheet.hairlineWidth,
     paddingVertical: 8,
-    paddingHorizontal: 16,
-  },
-  activePill: {
-    borderColor: getNativeDefault("text"),
-    backgroundColor: getNativeDefault("text"),
-  },
-  inactivePill: {
-    borderColor: getNativeDefault("separator"),
-    backgroundColor: getNativeDefault("secondaryBackground"),
+    paddingHorizontal: 12,
+    minHeight: 36,
+    justifyContent: "center",
   },
   text: {
-    ...Typography.caption,
-  },
-  activeText: {
-    color: getNativeDefault("background"),
-  },
-  inactiveText: {
-    color: getNativeDefault("secondaryText"),
+    ...Typography.captionMedium,
   },
 });

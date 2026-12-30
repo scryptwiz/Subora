@@ -1,4 +1,4 @@
-import { getNativeDefault } from "@/theme/colors";
+import { useThemeColors } from "@/hooks/use-theme-colors";
 import { Typography } from "@/theme/typography";
 import { StyleSheet, Text, View } from "react-native";
 
@@ -9,11 +9,25 @@ type Props = {
 };
 
 export function StatCard({ label, value, caption }: Props) {
+  const { colors } = useThemeColors();
+
   return (
-    <View style={[styles.card]}>
-      <Text style={[styles.label]}>{label}</Text>
-      <Text style={styles.value}>{value}</Text>
-      {caption ? <Text style={styles.caption}>{caption}</Text> : null}
+    <View
+      style={[
+        styles.card,
+        {
+          borderColor: colors.separator,
+          backgroundColor: colors.secondaryBackground,
+        },
+      ]}
+    >
+      <Text style={[styles.label, { color: colors.secondaryText }]}>{label}</Text>
+      <Text style={[styles.value, { color: colors.text }]}>{value}</Text>
+      {caption ? (
+        <Text style={[styles.caption, { color: colors.mutedText }]}>
+          {caption}
+        </Text>
+      ) : null}
     </View>
   );
 }
@@ -22,24 +36,19 @@ const styles = StyleSheet.create({
   card: {
     flex: 1,
     borderRadius: 16,
-    borderWidth: 1,
+    borderWidth: StyleSheet.hairlineWidth,
     padding: 16,
-    borderColor: getNativeDefault("separator"),
-    backgroundColor: getNativeDefault("secondaryBackground"),
   },
   label: {
     ...Typography.caption,
-    textTransform: "uppercase",
-    color: getNativeDefault("secondaryText"),
   },
   value: {
     marginTop: 8,
     ...Typography.titleBold,
-    color: getNativeDefault("text"),
+    fontVariant: ["tabular-nums"],
   },
   caption: {
     marginTop: 4,
     ...Typography.caption,
-    color: getNativeDefault("secondaryText"),
   },
 });

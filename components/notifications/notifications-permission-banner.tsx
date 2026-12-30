@@ -1,10 +1,11 @@
-import { getNativeDefault } from "@/theme/colors";
+import { useThemeColors } from "@/hooks/use-theme-colors";
 import { Typography } from "@/theme/typography";
 import * as Notifications from "expo-notifications";
 import { useEffect, useState } from "react";
 import { StyleSheet, Text, View } from "react-native";
 
 export function NotificationsPermissionBanner() {
+  const { colors } = useThemeColors();
   const [status, setStatus] = useState<string | null>(null);
 
   useEffect(() => {
@@ -16,11 +17,21 @@ export function NotificationsPermissionBanner() {
   if (status !== "denied") return null;
 
   return (
-    <View style={styles.container}>
-      <Text style={styles.header}>Notifications are off</Text>
-      <Text style={styles.description}>
+    <View
+      style={[
+        styles.container,
+        {
+          borderColor: colors.separator,
+          backgroundColor: colors.secondaryBackground,
+        },
+      ]}
+    >
+      <Text style={[styles.header, { color: colors.text }]}>
+        Notifications are off
+      </Text>
+      <Text style={[styles.description, { color: colors.secondaryText }]}>
         Enable alerts in system Settings so Subora can remind you before
-        renewals.
+        renewals
       </Text>
     </View>
   );
@@ -28,20 +39,16 @@ export function NotificationsPermissionBanner() {
 
 const styles = StyleSheet.create({
   container: {
-    borderWidth: 1,
+    borderWidth: StyleSheet.hairlineWidth,
     paddingHorizontal: 16,
     paddingVertical: 12,
     borderRadius: 16,
-    borderColor: getNativeDefault("separator"),
-    backgroundColor: getNativeDefault("secondaryBackground"),
   },
   header: {
     ...Typography.smallMedium,
-    color: "#d97706",
   },
   description: {
-    marginTop: 1,
+    marginTop: 4,
     ...Typography.caption,
-    color: "#d97706",
   },
 });

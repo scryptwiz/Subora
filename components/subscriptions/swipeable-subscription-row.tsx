@@ -1,3 +1,4 @@
+import { useThemeColors } from "@/hooks/use-theme-colors";
 import type { Subscription } from "@/lib/subscriptions";
 import { Feather } from "@expo/vector-icons";
 import React, { useCallback, useRef } from "react";
@@ -12,6 +13,7 @@ import Animated, {
   withTiming,
 } from "react-native-reanimated";
 import { SubscriptionRow } from "./subscription-row";
+import { SwipeToggleBackdrop } from "./swipe-toggle-backdrop";
 
 type Variant = "history" | "list";
 
@@ -19,11 +21,13 @@ type Props = {
   subscription: Subscription;
   variant?: Variant;
   onPress: () => void;
-  onToggleActive?: (next: boolean) => void;
+  /** Fired after a right swipe: deactivates an active row, reactivates a paused one. */
+  onToggleActive: () => void;
   onDelete: (cancel: () => void) => void;
 };
 
 const DELETE_THRESHOLD = 220;
+const TOGGLE_THRESHOLD = 110;
 
 const SNAP_BACK_SPRING = {
   damping: 18,
@@ -41,6 +45,8 @@ export function SwipeableSubscriptionRow({
   onToggleActive,
   onDelete,
 }: Props) {
+  const { colors } = useThemeColors();
+  const deleteColor = colors.danger;
   const translateX = useSharedValue(0);
   const isFlyingOut = useSharedValue(false);
 
@@ -60,7 +66,7 @@ export function SwipeableSubscriptionRow({
     .failOffsetY([-12, 12])
     .onUpdate((e) => {
       if (isFlyingOut.value) return;
-      translateX.value = Math.min(0, e.translationX);
+      translateX.value = e.translationX;
     })
     .onEnd((e) => {
       if (isFlyingOut.value) return;
@@ -76,9 +82,15 @@ export function SwipeableSubscriptionRow({
             runOnJS(notifyDelete)();
           }
         });
-      } else {
-        translateX.value = withSpring(0, SNAP_BACK_SPRING);
+        return;
       }
+
+      const shouldToggle =
+        e.translationX > TOGGLE_THRESHOLD ||
+        (e.velocityX > 800 && e.translationX > 60);
+
+      translateX.value = withSpring(0, SNAP_BACK_SPRING);
+      if (shouldToggle) runOnJS(onToggleActive)();
     });
 
   const rowStyle = useAnimatedStyle(() => ({
@@ -104,12 +116,17 @@ export function SwipeableSubscriptionRow({
   const backdropColorStyle = useAnimatedStyle(() => {
     const drag = Math.abs(Math.min(0, translateX.value));
     return {
-      backgroundColor: drag >= DELETE_THRESHOLD ? "#E84040" : "#FF6B6B",
+      backgroundColor: deleteColor,
     };
   });
 
   return (
     <View style={styles.wrapper}>
+      <SwipeToggleBackdrop
+        translateX={translateX}
+        active={subscription.active}
+        threshold={TOGGLE_THRESHOLD}
+      />
       <Animated.View style={[styles.backdrop, backdropColorStyle, backdropStyle]}>
         <Animated.View style={[styles.iconWrap, iconStyle]}>
           <Feather name="trash-2" size={22} color="#FFFFFF" />
@@ -123,6 +140,7 @@ export function SwipeableSubscriptionRow({
             variant={variant}
             onPress={onPress}
             onToggleActive={onToggleActive}
+            onDelete={() => onDelete(() => {})}
           />
         </Animated.View>
       </GestureDetector>

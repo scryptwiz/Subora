@@ -1,7 +1,7 @@
 export const FontFamilies = {
   regular: "Inter_400Regular",
   medium: "Inter_500Medium",
-  bold: "Inter_700Bold",
+  bold: "Inter_500Medium",
 } as const;
 
 export const FontSizes = {
@@ -15,13 +15,12 @@ export const FontSizes = {
   "4xl": 36,
   "5xl": 48,
 
-  // Semantic aliases
-  caption: 12, // xs
-  small: 14, // sm
-  body: 16, // base
-  subheading: 18, // lg
-  title: 20, // xl
-  h1: 30, // 3xl
+  caption: 12,
+  small: 14,
+  body: 16,
+  subheading: 18,
+  title: 20,
+  h1: 32,
 } as const;
 
 export const LineHeights = {
@@ -35,7 +34,6 @@ export const LineHeights = {
   "4xl": 40,
   "5xl": 48,
 
-  // Semantic aliases
   caption: 16,
   small: 20,
   body: 24,
@@ -45,7 +43,6 @@ export const LineHeights = {
 } as const;
 
 export const Typography = {
-  // Standard size presets
   xs: {
     fontFamily: FontFamilies.regular,
     fontSize: FontSizes.xs,
@@ -92,7 +89,6 @@ export const Typography = {
     lineHeight: LineHeights["5xl"],
   },
 
-  // Semantic aliases (Regular)
   caption: {
     fontFamily: FontFamilies.regular,
     fontSize: FontSizes.caption,
@@ -119,7 +115,6 @@ export const Typography = {
     lineHeight: LineHeights.subheading,
   },
 
-  // Medium weights
   captionMedium: {
     fontFamily: FontFamilies.medium,
     fontSize: FontSizes.caption,
@@ -141,30 +136,30 @@ export const Typography = {
     lineHeight: LineHeights.subheading,
   },
 
-  // Bold weights
   smallBold: {
-    fontFamily: FontFamilies.bold,
+    fontFamily: FontFamilies.medium,
     fontSize: FontSizes.small,
     lineHeight: LineHeights.small,
   },
   bodyBold: {
-    fontFamily: FontFamilies.bold,
+    fontFamily: FontFamilies.medium,
     fontSize: FontSizes.body,
     lineHeight: LineHeights.body,
   },
   subheadingBold: {
-    fontFamily: FontFamilies.bold,
+    fontFamily: FontFamilies.medium,
     fontSize: FontSizes.subheading,
     lineHeight: LineHeights.subheading,
   },
   titleBold: {
-    fontFamily: FontFamilies.bold,
+    fontFamily: FontFamilies.medium,
     fontSize: FontSizes.title,
     lineHeight: LineHeights.title,
   },
   h1Bold: {
-    fontFamily: FontFamilies.bold,
+    fontFamily: FontFamilies.medium,
     fontSize: FontSizes.h1,
     lineHeight: LineHeights.h1,
+    fontVariant: ["tabular-nums"] as ("tabular-nums")[],
   },
 } as const;

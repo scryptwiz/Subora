@@ -1,4 +1,4 @@
-import { getNativeDefault } from "@/theme/colors";
+import { useThemeColors } from "@/hooks/use-theme-colors";
 import { Button, Host, HStack, Image, Spacer, Text } from "@expo/ui/swift-ui";
 import {
   background,
@@ -13,8 +13,9 @@ import { isLiquidGlassAvailable } from "expo-glass-effect";
 import { router } from "expo-router";
 
 export default function AddSubscriptionBtn() {
+  const { scheme, colors } = useThemeColors();
   return (
-    <Host colorScheme="dark" matchContents>
+    <Host colorScheme={scheme} matchContents>
       <Button
         onPress={() => router.push("/(home)/NewSubscription")}
         modifiers={[
@@ -28,7 +29,7 @@ export default function AddSubscriptionBtn() {
           size={20}
           modifiers={[
             clipShape("circle"),
-            foregroundStyle(getNativeDefault("text")),
+            foregroundStyle(colors.text),
             padding({ vertical: 6, horizontal: 0 }),
           ]}
         />
@@ -38,9 +39,10 @@ export default function AddSubscriptionBtn() {
 }
 
 export function LargeAddSubscriptionBtn({ onAdd }: { onAdd: () => void }) {
+  const { scheme, colors } = useThemeColors();
   const isGlassAvailable = isLiquidGlassAvailable();
   return (
-    <Host colorScheme="dark" matchContents style={{ marginTop: 18 }}>
+    <Host colorScheme={scheme} matchContents style={{ marginTop: 18 }}>
       <Button
         onPress={onAdd}
         modifiers={[
@@ -57,12 +59,12 @@ export function LargeAddSubscriptionBtn({ onAdd }: { onAdd: () => void }) {
           <Image
             systemName="plus"
             size={16}
-            modifiers={[foregroundStyle("#FFFFFF")]}
+            modifiers={[foregroundStyle(colors.text)]}
           />
           <Text
             modifiers={[
               font({ size: 14, weight: "medium" }),
-              foregroundStyle("#FFFFFF"),
+              foregroundStyle(colors.text),
             ]}
           >
             Add subscription

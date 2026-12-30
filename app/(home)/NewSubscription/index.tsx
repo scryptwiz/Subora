@@ -11,7 +11,7 @@ import { PriceAndCycleFields } from "@/components/add-subscription/price-and-cyc
 import { SaveSubscriptionButton } from "@/components/add-subscription/save-subscription-button";
 import { formatBillingDate } from "@/lib/billing-date";
 import { searchPresets } from "@/lib/subscriptions";
-import { getNativeDefault } from "@/theme/colors";
+import { useThemeColors } from "@/hooks/use-theme-colors";
 import { Typography } from "@/theme/typography";
 import { useRouter } from "expo-router";
 import { useMemo, useRef, useState } from "react";
@@ -28,6 +28,7 @@ import {
 
 function AddSubscriptionScreenInner() {
   const router = useRouter();
+  const { colors } = useThemeColors();
   const {
     name,
     domainInput,
@@ -67,7 +68,7 @@ function AddSubscriptionScreenInner() {
   return (
     <KeyboardAvoidingView
       behavior={Platform.OS === "ios" ? "padding" : undefined}
-      style={styles.container}
+      style={[styles.container, { backgroundColor: colors.background }]}
     >
       <ScrollView
         style={{ flex: 1 }}
@@ -90,13 +91,19 @@ function AddSubscriptionScreenInner() {
         {!isEditing ? (
           <Pressable
             onPress={() => router.push("/(home)/import-subscriptions-from-pdf")}
-            style={styles.importButton}
+            style={[
+              styles.importButton,
+              {
+                borderColor: colors.separator,
+                backgroundColor: colors.secondaryBackground,
+              },
+            ]}
           >
-            <Text style={styles.importTitle}>
+            <Text style={[styles.importTitle, { color: colors.text }]}>
               Import from PDF (receipt or statement)
             </Text>
-            <Text style={styles.importSubtitle}>
-              Subora does not store the file.
+            <Text style={[styles.importSubtitle, { color: colors.secondaryText }]}>
+              Subora does not store the file
             </Text>
           </Pressable>
         ) : null}
@@ -107,10 +114,17 @@ function AddSubscriptionScreenInner() {
             value={name}
             onChangeText={clearLogoIfNameEdited}
             placeholder="e.g. Netflix"
-            placeholderTextColor={getNativeDefault("secondaryText")}
+            placeholderTextColor={colors.mutedText}
             autoCapitalize="words"
             autoCorrect={false}
-            style={styles.textInput}
+            style={[
+              styles.textInput,
+              {
+                borderColor: colors.separator,
+                backgroundColor: colors.secondaryBackground,
+                color: colors.text,
+              },
+            ]}
             returnKeyType="next"
             onSubmitEditing={() => priceRef.current?.focus()}
           />
@@ -131,11 +145,18 @@ function AddSubscriptionScreenInner() {
             value={domainInput}
             onChangeText={setDomainInput}
             placeholder={effectiveDomain ?? "netflix.com"}
-            placeholderTextColor={getNativeDefault("secondaryText")}
+            placeholderTextColor={colors.mutedText}
             keyboardType={Platform.OS === "ios" ? "url" : "default"}
             autoCapitalize="none"
             autoCorrect={false}
-            style={styles.textInput}
+            style={[
+              styles.textInput,
+              {
+                borderColor: colors.separator,
+                backgroundColor: colors.secondaryBackground,
+                color: colors.text,
+              },
+            ]}
           />
         </View>
 
@@ -183,33 +204,25 @@ export default function AddSubscriptionScreen() {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: getNativeDefault("background"),
   },
   importButton: {
-    borderRadius: 16,
-    borderWidth: 1,
-    borderColor: getNativeDefault("separator"),
-    backgroundColor: getNativeDefault("secondaryBackground"),
+    borderRadius: 12,
+    borderWidth: StyleSheet.hairlineWidth,
     paddingHorizontal: 16,
     paddingVertical: 12,
   },
   importTitle: {
-    ...Typography.smallBold,
-    color: getNativeDefault("text"),
+    ...Typography.smallMedium,
   },
   importSubtitle: {
     ...Typography.caption,
     marginTop: 4,
-    color: getNativeDefault("secondaryText"),
   },
   textInput: {
-    height: 56,
-    borderRadius: 16,
-    borderWidth: 1,
-    borderColor: getNativeDefault("separator"),
-    backgroundColor: getNativeDefault("secondaryBackground"),
+    height: 48,
+    borderRadius: 12,
+    borderWidth: StyleSheet.hairlineWidth,
     paddingHorizontal: 16,
-    color: getNativeDefault("text"),
     ...Typography.body,
   },
 });

@@ -1,4 +1,4 @@
-import { getNativeDefault } from "@/theme/colors";
+import { useThemeColors } from "@/hooks/use-theme-colors";
 import { Typography } from "@/theme/typography";
 import { Pressable, StyleSheet, Text, View } from "react-native";
 
@@ -23,6 +23,8 @@ export function NotificationsReminderOffsetsChips({
   disabled,
   onChange,
 }: Props) {
+  const { colors } = useThemeColors();
+
   return (
     <View style={styles.container}>
       {OPTIONS.map((opt) => {
@@ -41,17 +43,25 @@ export function NotificationsReminderOffsetsChips({
             disabled={chipDisabled}
             style={[
               styles.chip,
-              active ? styles.chipActive : styles.chipInactive,
+              {
+                borderColor: active ? colors.text : colors.separator,
+                backgroundColor: active
+                  ? colors.text
+                  : colors.tertiaryBackground,
+              },
             ]}
           >
             <Text
               style={[
                 styles.chipText,
-                active
-                  ? styles.chipTextActive
-                  : chipDisabled
-                    ? styles.chipTextDisabled
-                    : styles.chipTextInactive,
+                {
+                  color: active
+                    ? colors.background
+                    : chipDisabled
+                      ? colors.mutedText
+                      : colors.text,
+                  opacity: chipDisabled && !active ? 0.5 : 1,
+                },
               ]}
             >
               {opt.label}
@@ -70,30 +80,14 @@ const styles = StyleSheet.create({
     gap: 8,
   },
   chip: {
-    borderRadius: 999,
-    borderWidth: 1,
+    borderRadius: 8,
+    borderWidth: StyleSheet.hairlineWidth,
     paddingHorizontal: 12,
-    paddingVertical: 6,
-  },
-  chipActive: {
-    borderColor: getNativeDefault("text"),
-    backgroundColor: getNativeDefault("text"),
-  },
-  chipInactive: {
-    borderColor: getNativeDefault("separator"),
-    backgroundColor: getNativeDefault("tertiaryBackground"),
+    paddingVertical: 8,
+    minHeight: 36,
+    justifyContent: "center",
   },
   chipText: {
     ...Typography.caption,
-  },
-  chipTextActive: {
-    color: getNativeDefault("background"),
-  },
-  chipTextInactive: {
-    color: getNativeDefault("text"),
-  },
-  chipTextDisabled: {
-    color: getNativeDefault("secondaryText"),
-    opacity: 0.5,
   },
 });

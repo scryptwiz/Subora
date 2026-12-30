@@ -1,4 +1,4 @@
-import { getNativeDefault } from "@/theme/colors";
+import { useThemeColors } from "@/hooks/use-theme-colors";
 import { Typography } from "@/theme/typography";
 import React from "react";
 import { Pressable, StyleSheet, Text, View } from "react-native";
@@ -18,9 +18,13 @@ export function ReminderOffsetChips({
   reminderOffsets,
   onChange,
 }: ReminderOffsetChipsProps) {
+  const { colors } = useThemeColors();
+
   return (
     <View style={styles.container}>
-      <Text style={styles.header}>Reminders (up to 3)</Text>
+      <Text style={[styles.header, { color: colors.secondaryText }]}>
+        Reminders, up to 3
+      </Text>
       <View style={styles.chipsContainer}>
         {REMINDER_OPTIONS.map((opt) => {
           const active = reminderOffsets.includes(opt.value);
@@ -38,17 +42,25 @@ export function ReminderOffsetChips({
               disabled={disabled}
               style={[
                 styles.chip,
-                active ? styles.chipActive : styles.chipInactive,
+                {
+                  borderColor: active ? colors.text : colors.separator,
+                  backgroundColor: active
+                    ? colors.text
+                    : colors.tertiaryBackground,
+                },
               ]}
             >
               <Text
                 style={[
                   styles.chipText,
-                  active
-                    ? styles.chipTextActive
-                    : disabled
-                      ? styles.chipTextDisabled
-                      : styles.chipTextInactive,
+                  {
+                    color: active
+                      ? colors.background
+                      : disabled
+                        ? colors.mutedText
+                        : colors.text,
+                    opacity: disabled && !active ? 0.5 : 1,
+                  },
                 ]}
               >
                 {opt.label}
@@ -69,9 +81,6 @@ const styles = StyleSheet.create({
   },
   header: {
     ...Typography.caption,
-    textTransform: "uppercase",
-    letterSpacing: 1.2,
-    color: getNativeDefault("secondaryText"),
   },
   chipsContainer: {
     flexDirection: "row",
@@ -79,30 +88,14 @@ const styles = StyleSheet.create({
     gap: 8,
   },
   chip: {
-    borderRadius: 999,
-    borderWidth: 1,
+    borderRadius: 8,
+    borderWidth: StyleSheet.hairlineWidth,
     paddingHorizontal: 12,
-    paddingVertical: 4,
-  },
-  chipActive: {
-    borderColor: getNativeDefault("text"),
-    backgroundColor: getNativeDefault("text"),
-  },
-  chipInactive: {
-    borderColor: getNativeDefault("separator"),
-    backgroundColor: getNativeDefault("tertiaryBackground"),
+    paddingVertical: 8,
+    minHeight: 36,
+    justifyContent: "center",
   },
   chipText: {
     ...Typography.caption,
-  },
-  chipTextActive: {
-    color: getNativeDefault("background"),
-  },
-  chipTextInactive: {
-    color: getNativeDefault("text"),
-  },
-  chipTextDisabled: {
-    color: getNativeDefault("secondaryText"),
-    opacity: 0.5,
   },
 });

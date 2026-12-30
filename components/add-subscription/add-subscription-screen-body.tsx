@@ -8,10 +8,10 @@ import { FieldLabel } from "@/components/add-subscription/form-fields";
 import { PresetChips } from "@/components/add-subscription/preset-chips";
 import { PriceAndCycleFields } from "@/components/add-subscription/price-and-cycle-fields";
 import { SaveSubscriptionButton } from "@/components/add-subscription/save-subscription-button";
+import { useThemeColors } from "@/hooks/use-theme-colors";
 import { formatBillingDate } from "@/lib/billing-date";
 import { searchPresets } from "@/lib/subscriptions";
-import { getNativeDefault } from "@/theme/colors";
-import { FontFamilies } from "@/theme/typography";
+import { Typography } from "@/theme/typography";
 import { useRouter } from "expo-router";
 import { useMemo, useRef } from "react";
 import {
@@ -32,6 +32,7 @@ export function AddSubscriptionScreenBody({
   setEmojiPickerOpen,
 }: AddSubscriptionScreenBodyProps) {
   const router = useRouter();
+  const { colors } = useThemeColors();
   const priceRef = useRef<TextInput>(null);
 
   const {
@@ -66,6 +67,14 @@ export function AddSubscriptionScreenBody({
   }, []);
 
   const suggestions = useMemo(() => searchPresets(name, 5), [name]);
+  const inputStyle = [
+    styles.input,
+    {
+      borderColor: colors.separator,
+      backgroundColor: colors.secondaryBackground,
+      color: colors.text,
+    },
+  ];
 
   return (
     <ScrollView
@@ -89,13 +98,21 @@ export function AddSubscriptionScreenBody({
       {!isEditing ? (
         <Pressable
           onPress={() => router.push("/(home)/import-subscriptions-from-pdf")}
-          style={styles.pdfButton}
+          style={[
+            styles.pdfButton,
+            {
+              borderColor: colors.separator,
+              backgroundColor: colors.secondaryBackground,
+            },
+          ]}
         >
-          <Text style={styles.pdfButtonText}>
-            Import from PDF (receipt or statement)
+          <Text style={[styles.pdfButtonText, { color: colors.text }]}>
+            Import from PDF
           </Text>
-          <Text style={styles.pdfButtonSubtitle}>
-            Subora does not store the file.
+          <Text
+            style={[styles.pdfButtonSubtitle, { color: colors.secondaryText }]}
+          >
+            Receipt or statement. Subora does not store the file
           </Text>
         </Pressable>
       ) : null}
@@ -108,14 +125,13 @@ export function AddSubscriptionScreenBody({
           value={name}
           onChangeText={clearLogoIfNameEdited}
           placeholder="e.g. Netflix"
-          placeholderTextColor="#52525B"
+          placeholderTextColor={colors.mutedText}
           autoCapitalize="words"
           autoCorrect={false}
-          style={styles.input}
+          style={inputStyle}
           returnKeyType="next"
           onSubmitEditing={() => priceRef.current?.focus()}
         />
-
         <PresetChips
           suggestions={suggestions}
           onSelect={applyPreset}
@@ -132,11 +148,11 @@ export function AddSubscriptionScreenBody({
           value={domainInput}
           onChangeText={setDomainInput}
           placeholder={effectiveDomain ?? "netflix.com"}
-          placeholderTextColor="#52525B"
+          placeholderTextColor={colors.mutedText}
           keyboardType={Platform.OS === "ios" ? "url" : "default"}
           autoCapitalize="none"
           autoCorrect={false}
-          style={styles.input}
+          style={inputStyle}
         />
       </View>
 
@@ -173,42 +189,21 @@ export function AddSubscriptionScreenBody({
 }
 
 const styles = StyleSheet.create({
-  scrollView: {
-    flex: 1,
-  },
+  scrollView: { flex: 1 },
   pdfButton: {
-    borderRadius: 16,
-    borderWidth: 1,
-    borderColor: getNativeDefault("separator"),
-    backgroundColor: getNativeDefault("secondaryBackground"),
+    borderRadius: 12,
+    borderWidth: StyleSheet.hairlineWidth,
     paddingHorizontal: 16,
     paddingVertical: 12,
   },
-  pdfButtonText: {
-    fontFamily: FontFamilies.medium,
-    fontSize: 14,
-    color: getNativeDefault("text"),
-  },
-  pdfButtonSubtitle: {
-    marginTop: 4,
-    fontFamily: FontFamilies.regular,
-    fontSize: 12,
-    color: getNativeDefault("secondaryText"),
-    lineHeight: 16,
-  },
-  inputGroup: {
-    gap: 12,
-  },
+  pdfButtonText: { ...Typography.smallMedium },
+  pdfButtonSubtitle: { marginTop: 4, ...Typography.caption },
+  inputGroup: { gap: 12 },
   input: {
-    height: 56,
-    borderRadius: 16,
-    borderWidth: 1,
-    borderColor: getNativeDefault("separator"),
-    backgroundColor: getNativeDefault("secondaryBackground"),
+    height: 48,
+    borderRadius: 12,
+    borderWidth: StyleSheet.hairlineWidth,
     paddingHorizontal: 16,
-    fontFamily: FontFamilies.regular,
-    fontSize: 16,
-    lineHeight: 18,
-    color: getNativeDefault("text"),
+    ...Typography.body,
   },
 });

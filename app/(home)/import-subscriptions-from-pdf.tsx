@@ -1,11 +1,16 @@
-import { ImportPdfDisclosure } from "@/components/pdf-import/import-pdf-disclosure";
-import { ImportPdfFilterChips } from "@/components/pdf-import/import-pdf-filter-chips";
 import { ImportPdfRow } from "@/components/pdf-import/import-pdf-row";
+import {
+  ImportPdfHeader,
+  ImportPdfParsingPhase,
+  ImportPdfPickPhase,
+  ImportPdfReviewFooter,
+  ImportPdfReviewToolbar,
+} from "@/components/pdf-import/import-pdf-screen-ui";
 import { useSubscriptions } from "@/contexts/subscriptions-context";
 import { useSupabase } from "@/hooks/use-supabase";
+import { useThemeColors } from "@/hooks/use-theme-colors";
 import { saveSubscriptionReminders } from "@/lib/add-subscription/save-reminders";
 import { transactionDateToNextRenewalIso } from "@/lib/billing-date";
-import { MAX_PDF_MB } from "@/lib/constants/pdf-import";
 import {
   countSelected,
   filterImportRows,
@@ -14,19 +19,10 @@ import {
 import { parseSubscriptionPdf } from "@/lib/pdf-import/parse-subscription-pdf";
 import type { ImportFilter, ImportRowState } from "@/types/pdf-import";
 import { useAuth } from "@clerk/expo";
-import { Feather } from "@expo/vector-icons";
 import * as DocumentPicker from "expo-document-picker";
 import { useRouter } from "expo-router";
 import React, { useCallback, useMemo, useRef, useState } from "react";
-import {
-  ActivityIndicator,
-  Alert,
-  FlatList,
-  Platform,
-  Pressable,
-  Text,
-  View,
-} from "react-native";
+import { Alert, FlatList, Platform, Text, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 type ScreenPhase = "pick" | "parsing" | "review";
@@ -34,6 +30,7 @@ type ScreenPhase = "pick" | "parsing" | "review";
 export default function ImportSubscriptionsFromPdfScreen() {
   const insets = useSafeAreaInsets();
   const router = useRouter();
+  const { colors } = useThemeColors();
   const { userId } = useAuth();
   const supabase = useSupabase();
   const { insertSubscription, configured } = useSubscriptions();
@@ -176,74 +173,35 @@ export default function ImportSubscriptionsFromPdfScreen() {
 
   return (
     <View
-      className="flex-1 bg-[#111111]"
-      style={{ paddingTop, paddingBottom: insets.bottom }}
+      style={{
+        flex: 1,
+        backgroundColor: colors.background,
+        paddingTop,
+        paddingBottom: insets.bottom,
+      }}
     >
-      <View className="flex-row items-center justify-between px-5 pb-4">
-        <Pressable
-          onPress={() => router.back()}
-          className="h-10 w-10 items-center justify-center rounded-full border border-[#27272A] bg-[#16161A]"
-        >
-          <Feather name="x" size={18} color="#FFFFFF" />
-        </Pressable>
-        <Text className="font-inter-medium text-base text-white">
-          Import from PDF
-        </Text>
-        <View className="w-10" />
-      </View>
+      <ImportPdfHeader onClose={() => router.back()} />
 
       {phase === "pick" ? (
-        <View className="flex-1 gap-4 px-5">
-          <ImportPdfDisclosure />
-          {parseError ? (
-            <Text className="font-inter text-sm text-red-400">
-              {parseError}
-            </Text>
-          ) : null}
-          <Pressable
-            onPress={() => void pickAndParse()}
-            disabled={parseBusy}
-            className="items-center justify-center rounded-2xl border border-dashed border-[#3F3F46] bg-[#18181B] py-12 active:opacity-80 disabled:opacity-50"
-          >
-            <Feather name="file-text" size={32} color="#A1A1AA" />
-            <Text className="mt-3 font-inter text-sm font-semibold text-white">
-              Choose PDF
-            </Text>
-            <Text className="mt-1 px-6 text-center font-inter text-xs text-[#71717A]">
-              Receipt or bank/card statement (max {MAX_PDF_MB} MB)
-            </Text>
-          </Pressable>
-        </View>
+        <ImportPdfPickPhase
+          parseError={parseError}
+          parseBusy={parseBusy}
+          onPick={() => void pickAndParse()}
+        />
       ) : null}
 
-      {phase === "parsing" ? (
-        <View className="flex-1 items-center justify-center gap-3">
-          <ActivityIndicator color="#FFFFFF" size="large" />
-          <Text className="font-inter text-sm text-[#A1A1AA]">
-            Processing PDF…
-          </Text>
-        </View>
-      ) : null}
+      {phase === "parsing" ? <ImportPdfParsingPhase /> : null}
 
       {phase === "review" ? (
-        <View className="min-h-0 flex-1">
-          <View className="gap-3 px-5 pb-3">
-            {truncated ? (
-              <View className="rounded-xl border border-amber-500/30 bg-amber-500/10 px-3 py-2">
-                <Text className="font-inter text-xs text-amber-200">
-                  Statement partially parsed
-                  {omittedLineCount != null && omittedLineCount > 0
-                    ? ` (~${omittedLineCount} lines omitted). `
-                    : ". "}
-                  Try a shorter period if something is missing.
-                </Text>
-              </View>
-            ) : null}
-            <ImportPdfFilterChips value={filter} onChange={setFilter} />
-            <Text className="font-inter text-xs text-[#A1A1AA]">
-              {selectedCount} selected for import · {visibleRows.length} shown
-            </Text>
-          </View>
+        <View style={{ minHeight: 0, flex: 1 }}>
+          <ImportPdfReviewToolbar
+            truncated={truncated}
+            omittedLineCount={omittedLineCount}
+            filter={filter}
+            onFilter={setFilter}
+            selectedCount={selectedCount}
+            visibleCount={visibleRows.length}
+          />
 
           <FlatList
             data={visibleRows}
@@ -251,7 +209,7 @@ export default function ImportSubscriptionsFromPdfScreen() {
             contentContainerStyle={{
               paddingHorizontal: 20,
               paddingBottom: 100,
-              gap: 10,
+              gap: 12,
             }}
             renderItem={({ item }) => (
               <ImportPdfRow
@@ -264,37 +222,26 @@ export default function ImportSubscriptionsFromPdfScreen() {
               />
             )}
             ListEmptyComponent={
-              <Text className="py-8 text-center font-inter text-sm text-[#71717A]">
+              <Text
+                style={{
+                  paddingVertical: 32,
+                  textAlign: "center",
+                  fontFamily: "Inter_400Regular",
+                  fontSize: 14,
+                  color: colors.mutedText,
+                }}
+              >
                 No transactions in this filter.
               </Text>
             }
           />
 
-          <View
-            className="absolute bottom-0 left-0 right-0 border-t border-[#27272A] bg-[#111111] px-5 py-4"
-            style={{ paddingBottom: Math.max(insets.bottom, 16) }}
-          >
-            <Pressable
-              onPress={() => void handleImportSelected()}
-              disabled={selectedCount === 0 || saving}
-              className={`h-14 items-center justify-center rounded-2xl ${
-                selectedCount > 0 && !saving ? "bg-white" : "bg-[#27272A]"
-              }`}
-            >
-              {saving ? (
-                <ActivityIndicator color="#111111" />
-              ) : (
-                <Text
-                  className={`font-inter text-base font-semibold ${
-                    selectedCount > 0 ? "text-black" : "text-[#52525B]"
-                  }`}
-                >
-                  Import {selectedCount} subscription
-                  {selectedCount === 1 ? "" : "s"}
-                </Text>
-              )}
-            </Pressable>
-          </View>
+          <ImportPdfReviewFooter
+            selectedCount={selectedCount}
+            saving={saving}
+            onImport={() => void handleImportSelected()}
+            paddingBottom={Math.max(insets.bottom, 16)}
+          />
         </View>
       ) : null}
     </View>

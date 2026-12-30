@@ -1,3 +1,5 @@
+import { deleteAccountStyles as styles } from "@/components/profile/DeleteAcountModal.tsx/delete-account-styles";
+import { useThemeColors } from "@/hooks/use-theme-colors";
 import { Feather } from "@expo/vector-icons";
 import { useEffect, useMemo, useState } from "react";
 import {
@@ -39,6 +41,7 @@ export function DeleteAccountModal({
   onConfirm,
 }: Props) {
   const insets = useSafeAreaInsets();
+  const { colors } = useThemeColors();
   const [phrase, setPhrase] = useState("");
 
   useEffect(() => {
@@ -59,12 +62,17 @@ export function DeleteAccountModal({
       onRequestClose={deleting ? undefined : onClose}
     >
       <KeyboardAvoidingView
-        className="flex-1 bg-[#111111]"
+        style={[styles.screen, { backgroundColor: colors.background }]}
         behavior={Platform.OS === "ios" ? "padding" : undefined}
       >
         <View
-          className="flex-row items-center justify-between border-b border-[#1F1F22] px-4 py-3"
-          style={{ paddingTop: (Platform.OS === "ios" ? 0 : insets.top) + 24 }}
+          style={[
+            styles.header,
+            {
+              paddingTop: (Platform.OS === "ios" ? 0 : insets.top) + 24,
+              borderBottomColor: colors.separator,
+            },
+          ]}
         >
           <Pressable
             hitSlop={12}
@@ -73,19 +81,22 @@ export function DeleteAccountModal({
             accessibilityLabel="Close"
           >
             <Text
-              className={`font-inter-medium text-base ${deleting ? "text-neutral-700" : "text-neutral-400"}`}
+              style={[
+                styles.cancel,
+                { color: deleting ? colors.mutedText : colors.secondaryText },
+              ]}
             >
               Cancel
             </Text>
           </Pressable>
-          <Text className="font-inter-medium text-base text-white">
+          <Text style={[styles.headerTitle, { color: colors.text }]}>
             Delete account
           </Text>
           <View style={{ width: 60 }} />
         </View>
 
         <ScrollView
-          className="flex-1 px-5"
+          style={styles.scroll}
           keyboardShouldPersistTaps="handled"
           contentContainerStyle={{
             paddingTop: 24,
@@ -93,28 +104,42 @@ export function DeleteAccountModal({
             gap: 24,
           }}
         >
-          <View className="items-center gap-4">
-            <View className="h-16 w-16 items-center justify-center rounded-2xl bg-red-500/10">
-              <Feather name="alert-triangle" size={26} color="#F87171" />
+          <View style={styles.hero}>
+            <View
+              style={[styles.alertIcon, { backgroundColor: colors.dangerMuted }]}
+            >
+              <Feather name="alert-triangle" size={26} color={colors.danger} />
             </View>
-            <Text className="font-inter-bold text-2xl text-white">
+            <Text style={[styles.heroTitle, { color: colors.text }]}>
               This is permanent
             </Text>
-            <Text className="font-inter text-sm  leading-5 text-neutral-400">
+            <Text style={[styles.heroBody, { color: colors.secondaryText }]}>
               Deleting your account is irreversible. We cannot recover your data
               after this. {email ? `\nSigned in as ${email}.` : ""}
             </Text>
           </View>
 
-          <View className="gap-3 rounded-2xl border border-[#1F1F22] bg-[#16161A] p-4">
-            <Text className="font-inter-medium text-sm text-white">
+          <View
+            style={[
+              styles.erasureCard,
+              {
+                borderColor: colors.separator,
+                backgroundColor: colors.secondaryBackground,
+              },
+            ]}
+          >
+            <Text style={[styles.erasureTitle, { color: colors.text }]}>
               What gets erased
             </Text>
-            <View className="gap-2">
+            <View style={{ gap: 8 }}>
               {ERASURE_BULLETS.map((b) => (
-                <View key={b} className="flex-row items-start gap-3">
-                  <View className="mt-1.5 h-1.5 w-1.5 rounded-full bg-red-400" />
-                  <Text className="flex-1 font-inter text-sm text-neutral-300">
+                <View key={b} style={styles.bulletRow}>
+                  <View
+                    style={[styles.bullet, { backgroundColor: colors.danger }]}
+                  />
+                  <Text
+                    style={[styles.bulletText, { color: colors.secondaryText }]}
+                  >
                     {b}
                   </Text>
                 </View>
@@ -122,10 +147,10 @@ export function DeleteAccountModal({
             </View>
           </View>
 
-          <View className="gap-2">
-            <Text className="px-1 font-inter text-sm tracking-wider text-neutral-500">
+          <View style={{ gap: 8 }}>
+            <Text style={[styles.confirmHint, { color: colors.mutedText }]}>
               Type{" "}
-              <Text className="font-inter-bold text-white uppercase">
+              <Text style={{ fontFamily: "Inter_500Medium", color: colors.text }}>
                 {CONFIRM_PHRASE}
               </Text>{" "}
               to confirm
@@ -134,21 +159,36 @@ export function DeleteAccountModal({
               value={phrase}
               onChangeText={setPhrase}
               placeholder={CONFIRM_PHRASE}
-              placeholderTextColor="#52525B"
+              placeholderTextColor={colors.mutedText}
               autoCapitalize="characters"
               autoCorrect={false}
               editable={!deleting}
-              className={`h-14 rounded-2xl border px-4 font-inter-medium text-base text-white ${
-                matches
-                  ? "border-red-500/60 bg-red-500/10"
-                  : "border-[#27272A] bg-[#16161A]"
-              }`}
+              style={[
+                styles.input,
+                {
+                  color: colors.text,
+                  borderColor: matches ? colors.danger : colors.separator,
+                  backgroundColor: matches
+                    ? colors.dangerMuted
+                    : colors.secondaryBackground,
+                },
+              ]}
             />
           </View>
 
           {error ? (
-            <View className="rounded-2xl border border-red-500/40 bg-red-500/10 p-3">
-              <Text className="font-inter text-xs text-red-300">{error}</Text>
+            <View
+              style={[
+                styles.errorBox,
+                {
+                  borderColor: colors.danger,
+                  backgroundColor: colors.dangerMuted,
+                },
+              ]}
+            >
+              <Text style={[styles.errorText, { color: colors.danger }]}>
+                {error}
+              </Text>
             </View>
           ) : null}
 
@@ -157,20 +197,22 @@ export function DeleteAccountModal({
             accessibilityLabel="Delete my account"
             onPress={onConfirm}
             disabled={!canConfirm}
-            className={`h-16 items-center justify-center rounded-2xl ${
-              canConfirm ? "bg-red-500" : "bg-red-500/20"
-            }`}
-            style={({ pressed }) =>
-              pressed && canConfirm ? { opacity: 0.85 } : undefined
-            }
+            style={({ pressed }) => [
+              styles.deleteBtn,
+              {
+                backgroundColor: canConfirm ? colors.danger : colors.dangerMuted,
+              },
+              pressed && canConfirm ? { opacity: 0.85 } : undefined,
+            ]}
           >
             {deleting ? (
-              <ActivityIndicator color="#FFFFFF" />
+              <ActivityIndicator color="#ffffff" />
             ) : (
               <Text
-                className={`font-inter-bold text-base ${
-                  canConfirm ? "text-white" : "text-red-200/60"
-                }`}
+                style={[
+                  styles.deleteLabel,
+                  { color: canConfirm ? "#ffffff" : colors.danger },
+                ]}
               >
                 Delete my account
               </Text>

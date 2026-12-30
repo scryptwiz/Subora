@@ -2,7 +2,7 @@ import { NotificationPermissionProvider } from "@/contexts/notification-permissi
 import { PreferencesProvider } from "@/contexts/preferences-context";
 import { SubscriptionsProvider } from "@/contexts/subscriptions-context";
 import { usePushRegistration } from "@/hooks/use-push-registration";
-import { getNativeDefault } from "@/theme/colors";
+import { useThemeColors } from "@/hooks/use-theme-colors";
 import { useAuth } from "@clerk/expo";
 import { isLiquidGlassAvailable } from "expo-glass-effect";
 import { Redirect, Stack } from "expo-router";
@@ -15,6 +15,7 @@ function PushTokenRegistration() {
 
 export default function Layout() {
   const { isSignedIn, isLoaded } = useAuth();
+  const { colors } = useThemeColors();
 
   if (!isLoaded) {
     return null;
@@ -39,7 +40,7 @@ export default function Layout() {
               options={{
                 title: "",
                 contentStyle: {
-                  backgroundColor: getNativeDefault("background"),
+                  backgroundColor: colors.background,
                 },
               }}
             />
@@ -49,10 +50,10 @@ export default function Layout() {
                 headerShown: Platform.OS === "ios",
                 headerLargeTitle: true,
                 headerTransparent: isLiquidGlassAvailable(),
-                headerTintColor: getNativeDefault("text"),
-                headerTitleStyle: { color: getNativeDefault("text") },
-                headerLargeTitleStyle: { color: getNativeDefault("text") },
-                title: "Add Subscription",
+                headerTintColor: colors.text,
+                headerTitleStyle: { color: colors.text },
+                headerLargeTitleStyle: { color: colors.text },
+                title: "Add subscription",
                 presentation: "formSheet",
                 animation: "slide_from_bottom",
               }}
@@ -61,9 +62,9 @@ export default function Layout() {
               name="DeleteAccount"
               options={{
                 title: "",
-                headerTintColor: getNativeDefault("text"),
-                headerTitleStyle: { color: getNativeDefault("text") },
-                headerLargeTitleStyle: { color: getNativeDefault("text") },
+                headerTintColor: colors.text,
+                headerTitleStyle: { color: colors.text },
+                headerLargeTitleStyle: { color: colors.text },
                 headerLargeTitle: true,
                 presentation: "formSheet",
                 animation: "slide_from_bottom",

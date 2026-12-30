@@ -1,16 +1,22 @@
-import { getNativeDefault } from "@/theme/colors";
+import { useThemeColors } from "@/hooks/use-theme-colors";
 import { StyleSheet, View } from "react-native";
 import { SkeletonBlock } from "./skeleton-block";
 
 export function NotificationsPrefsSkeleton() {
+  const { colors } = useThemeColors();
+
   return (
     <View style={styles.container}>
-      {/* "Reminders" Title Skeleton */}
       <SkeletonBlock style={styles.sectionHeader} />
-
-      {/* Card Skeleton */}
-      <View style={styles.card}>
-        {/* Row 1: Push and local alerts */}
+      <View
+        style={[
+          styles.card,
+          {
+            borderColor: colors.separator,
+            backgroundColor: colors.secondaryBackground,
+          },
+        ]}
+      >
         <View style={styles.row}>
           <View style={styles.textContainer}>
             <SkeletonBlock style={styles.titleSkeleton} />
@@ -19,11 +25,9 @@ export function NotificationsPrefsSkeleton() {
           </View>
           <SkeletonBlock style={styles.switchSkeleton} />
         </View>
-
-        {/* Divider */}
-        <View style={styles.divider} />
-
-        {/* Row 2: Days before renewal */}
+        <View
+          style={[styles.divider, { backgroundColor: colors.separator }]}
+        />
         <View style={styles.detailsContainer}>
           <View style={styles.headerRow}>
             <SkeletonBlock style={styles.iconSkeleton} />
@@ -33,8 +37,6 @@ export function NotificationsPrefsSkeleton() {
               <SkeletonBlock style={styles.descriptionSkeleton2} />
             </View>
           </View>
-
-          {/* Chips skeleton */}
           <View style={styles.chipsContainer}>
             <SkeletonBlock style={styles.chipSkeleton} />
             <SkeletonBlock style={[styles.chipSkeleton, { width: 50 }]} />
@@ -48,22 +50,18 @@ export function NotificationsPrefsSkeleton() {
 }
 
 const styles = StyleSheet.create({
-  container: {
-    gap: 12,
-  },
+  container: { gap: 12 },
   sectionHeader: {
     height: 12,
     width: 80,
-    borderRadius: 999,
+    borderRadius: 6,
     marginLeft: 4,
     marginVertical: 2,
   },
   card: {
     overflow: "hidden",
     borderRadius: 16,
-    borderWidth: 1,
-    borderColor: getNativeDefault("separator"),
-    backgroundColor: getNativeDefault("secondaryBackground"),
+    borderWidth: StyleSheet.hairlineWidth,
   },
   row: {
     flexDirection: "row",
@@ -73,35 +71,17 @@ const styles = StyleSheet.create({
     paddingHorizontal: 16,
     paddingVertical: 16,
   },
-  textContainer: {
-    flex: 1,
-    gap: 6,
-  },
-  titleSkeleton: {
-    height: 16,
-    width: 140,
-    borderRadius: 4,
-  },
+  textContainer: { flex: 1, gap: 6 },
+  titleSkeleton: { height: 16, width: 140, borderRadius: 4 },
   descriptionSkeleton1: {
     height: 12,
     width: "90%",
     borderRadius: 4,
     marginTop: 2,
   },
-  descriptionSkeleton2: {
-    height: 12,
-    width: "60%",
-    borderRadius: 4,
-  },
-  switchSkeleton: {
-    height: 31,
-    width: 51,
-    borderRadius: 16,
-  },
-  divider: {
-    height: StyleSheet.hairlineWidth,
-    backgroundColor: getNativeDefault("separator"),
-  },
+  descriptionSkeleton2: { height: 12, width: "60%", borderRadius: 4 },
+  switchSkeleton: { height: 31, width: 51, borderRadius: 16 },
+  divider: { height: StyleSheet.hairlineWidth },
   detailsContainer: {
     gap: 12,
     paddingHorizontal: 16,
@@ -118,20 +98,12 @@ const styles = StyleSheet.create({
     borderRadius: 4,
     marginTop: 2,
   },
-  headerTextContainer: {
-    minWidth: 0,
-    flex: 1,
-    gap: 6,
-  },
+  headerTextContainer: { minWidth: 0, flex: 1, gap: 6 },
   chipsContainer: {
     flexDirection: "row",
     flexWrap: "wrap",
     gap: 8,
     marginTop: 4,
   },
-  chipSkeleton: {
-    height: 28,
-    width: 70,
-    borderRadius: 999,
-  },
+  chipSkeleton: { height: 28, width: 70, borderRadius: 8 },
 });

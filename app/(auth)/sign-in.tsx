@@ -1,23 +1,29 @@
+import { AuthOptionButton } from "@/components/auth-option-button";
+import { useThemeColors } from "@/hooks/use-theme-colors";
 import { useSSO } from "@clerk/expo";
 import * as Linking from "expo-linking";
 import { useRouter } from "expo-router";
 import * as WebBrowser from "expo-web-browser";
 import React from "react";
-import { Alert, ImageBackground, Platform, Text, View } from "react-native";
-import { AuthOptionButton } from "../../components/auth-option-button";
+import { Alert, Platform, Text, View } from "react-native";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 WebBrowser.maybeCompleteAuthSession();
 
 export default function SignInPage() {
   const { startSSOFlow } = useSSO();
   const router = useRouter();
+  const insets = useSafeAreaInsets();
+  const { colors } = useThemeColors();
   const [loadingProvider, setLoadingProvider] = React.useState<
     "oauth_google" | "oauth_apple" | null
   >(null);
 
   React.useEffect(() => {
+    if (Platform.OS !== "ios" && Platform.OS !== "android") return;
     void WebBrowser.warmUpAsync();
     return () => {
+      if (Platform.OS !== "ios" && Platform.OS !== "android") return;
       void WebBrowser.coolDownAsync();
     };
   }, []);
@@ -45,58 +51,82 @@ export default function SignInPage() {
     }
   };
 
-  const handleEmailContinue = () => {
-    router.push("/email-sign-in");
-  };
-
   return (
-    <ImageBackground
-      source={require("../../assets/images/abstract2.jpg")}
-      resizeMode="cover"
-      className="flex-1"
+    <View
+      style={{
+        flex: 1,
+        backgroundColor: colors.background,
+        paddingTop: insets.top + 48,
+        paddingBottom: insets.bottom + 24,
+        paddingHorizontal: 24,
+        justifyContent: "space-between",
+      }}
     >
-      <View className="absolute inset-0 bg-black/35" />
-      <View className="flex-1 justify-end px-6 pb-11">
-        <View className="mb-11 items-center">
-          <Text className="text-white text-5xl font-inter-bold">Subora</Text>
-          <Text className="mt-2 text-neutral-300 text-base font-inter">
-            All your subscriptions, one view.
-          </Text>
-        </View>
-
-        <View className="gap-4">
-          <AuthOptionButton
-            label="Continue with Google"
-            iconName="google"
-            onPress={() => void handleSSOSignIn("oauth_google")}
-            disabled={loadingProvider !== null}
-            loading={loadingProvider === "oauth_google"}
-          />
-
-          {Platform.OS === "ios" && (
-            <AuthOptionButton
-              label="Sign in with Apple"
-              iconName="apple"
-              iconSize={22}
-              onPress={() => void handleSSOSignIn("oauth_apple")}
-              disabled={loadingProvider !== null}
-              loading={loadingProvider === "oauth_apple"}
-            />
-          )}
-
-          <AuthOptionButton
-            label="Continue with Email"
-            iconName="envelope"
-            iconSize={18}
-            onPress={handleEmailContinue}
-            disabled={loadingProvider !== null}
-          />
-        </View>
-
-        <Text className="mt-7 text-center text-neutral-400 tracking-wide text-xs font-inter">
-          By continuing you agree to our Terms of Service and Privacy Policy
+      <View>
+        <Text
+          style={{
+            fontFamily: "Inter_500Medium",
+            fontSize: 32,
+            lineHeight: 36,
+            color: colors.text,
+          }}
+        >
+          Subora
+        </Text>
+        <Text
+          style={{
+            marginTop: 8,
+            fontFamily: "Inter_400Regular",
+            fontSize: 16,
+            lineHeight: 24,
+            color: colors.secondaryText,
+          }}
+        >
+          All your subscriptions, one view
         </Text>
       </View>
-    </ImageBackground>
+
+      <View style={{ gap: 12 }}>
+        <AuthOptionButton
+          label="Continue with Google"
+          iconName="google"
+          onPress={() => void handleSSOSignIn("oauth_google")}
+          disabled={loadingProvider !== null}
+          loading={loadingProvider === "oauth_google"}
+        />
+
+        {Platform.OS === "ios" && (
+          <AuthOptionButton
+            label="Sign in with Apple"
+            iconName="apple"
+            iconSize={22}
+            onPress={() => void handleSSOSignIn("oauth_apple")}
+            disabled={loadingProvider !== null}
+            loading={loadingProvider === "oauth_apple"}
+          />
+        )}
+
+        <AuthOptionButton
+          label="Continue with email"
+          iconName="envelope"
+          iconSize={18}
+          onPress={() => router.push("/email-sign-in")}
+          disabled={loadingProvider !== null}
+        />
+
+        <Text
+          style={{
+            marginTop: 12,
+            textAlign: "center",
+            fontFamily: "Inter_400Regular",
+            fontSize: 12,
+            lineHeight: 16,
+            color: colors.mutedText,
+          }}
+        >
+          By continuing you agree to the Terms of Service and Privacy Policy
+        </Text>
+      </View>
+    </View>
   );
 }

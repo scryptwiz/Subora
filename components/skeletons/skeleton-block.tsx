@@ -1,3 +1,4 @@
+import { useThemeColors } from "@/hooks/use-theme-colors";
 import { useEffect, useRef } from "react";
 import { Animated, type ViewStyle } from "react-native";
 
@@ -7,7 +8,8 @@ type Props = {
 };
 
 export function SkeletonBlock({ className, style }: Props) {
-  const opacity = useRef(new Animated.Value(0.4)).current;
+  const { colors } = useThemeColors();
+  const opacity = useRef(new Animated.Value(0.55)).current;
 
   useEffect(() => {
     const animation = Animated.loop(
@@ -18,7 +20,7 @@ export function SkeletonBlock({ className, style }: Props) {
           useNativeDriver: true,
         }),
         Animated.timing(opacity, {
-          toValue: 0.4,
+          toValue: 0.55,
           duration: 800,
           useNativeDriver: true,
         }),
@@ -30,8 +32,11 @@ export function SkeletonBlock({ className, style }: Props) {
 
   return (
     <Animated.View
-      className={`bg-[#1F1F22] ${className ?? ""}`}
-      style={[{ opacity }, style as ViewStyle]}
+      className={className}
+      style={[
+        { opacity, backgroundColor: colors.tertiaryBackground },
+        style as ViewStyle,
+      ]}
     />
   );
 }

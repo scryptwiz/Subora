@@ -1,3 +1,4 @@
+import { useThemeColors } from '@/hooks/use-theme-colors'
 import { isClerkAPIResponseError, useAuth, useSignIn, useSignUp } from '@clerk/expo'
 import { Link, useRouter } from 'expo-router'
 import React, { useCallback, useEffect, useState } from 'react'
@@ -41,6 +42,7 @@ export default function EmailSignInScreen() {
     const { signIn } = useSignIn()
     const { signUp } = useSignUp()
     const router = useRouter()
+    const { colors } = useThemeColors()
 
     const [step, setStep] = useState<Step>('email')
     const [authFlow, setAuthFlow] = useState<AuthFlow>('sign-in')
@@ -172,11 +174,11 @@ export default function EmailSignInScreen() {
 
     if (Platform.OS === 'web') {
         return (
-            <View className='flex-1 items-center justify-center gap-4 bg-[#111111] px-6'>
-                <Text className='text-center font-inter text-neutral-300'>
+            <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center', gap: 16, backgroundColor: colors.background, paddingHorizontal: 24 }}>
+                <Text style={{ textAlign: 'center', fontFamily: 'Inter_400Regular', color: colors.secondaryText }}>
                     Email sign-in works best in the app. Use Google or open Subora on iOS/Android.
                 </Text>
-                <Link href='/sign-in' className='font-inter-medium text-white underline'>
+                <Link href='/sign-in' style={{ fontFamily: 'Inter_500Medium', color: colors.text, textDecorationLine: 'underline' }}>
                     Back to sign in
                 </Link>
             </View>
@@ -185,16 +187,16 @@ export default function EmailSignInScreen() {
 
     if (!hasSignResources) {
         return (
-            <View className='flex-1 items-center justify-center gap-3 bg-[#111111] px-8'>
-                <ActivityIndicator color='#ffffff' size='large' />
-                <Text className='text-center text-sm text-neutral-400 font-inter'>Loading...</Text>
+            <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center', gap: 12, backgroundColor: colors.background, paddingHorizontal: 32 }}>
+                <ActivityIndicator color={colors.text} size='large' />
+                <Text style={{ textAlign: 'center', fontSize: 14, color: colors.secondaryText, fontFamily: 'Inter_400Regular' }}>Loading</Text>
             </View>
         )
     }
 
     return (
         <KeyboardAvoidingView
-            className='flex-1 bg-[#111111]'
+            style={{ flex: 1, backgroundColor: colors.background }}
             behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
         >
             {step === 'email' && (

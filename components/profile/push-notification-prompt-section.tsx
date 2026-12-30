@@ -1,5 +1,5 @@
 import { useNotificationPermission } from "@/contexts/notification-permission-context";
-import { getNativeDefault } from "@/theme/colors";
+import { useThemeColors } from "@/hooks/use-theme-colors";
 import { Typography } from "@/theme/typography";
 import { Feather } from "@expo/vector-icons";
 import { useFocusEffect } from "expo-router";
@@ -12,11 +12,8 @@ import {
   View,
 } from "react-native";
 
-function SectionCard({ children }: { children: React.ReactNode }) {
-  return <View style={styles.card}>{children}</View>;
-}
-
 export function PushNotificationPromptSection() {
+  const { colors } = useThemeColors();
   const {
     permissionStatus,
     refresh,
@@ -56,16 +53,35 @@ export function PushNotificationPromptSection() {
 
   return (
     <View style={styles.container}>
-      <Text style={styles.sectionTitle}>Push notifications</Text>
-      <SectionCard>
+      <Text style={[styles.sectionTitle, { color: colors.mutedText }]}>
+        Push notifications
+      </Text>
+      <View
+        style={[
+          styles.card,
+          {
+            borderColor: colors.separator,
+            backgroundColor: colors.secondaryBackground,
+          },
+        ]}
+      >
         <View style={styles.cardContent}>
           <View style={styles.row}>
-            <View style={styles.iconContainer}>
-              <Feather name="bell" size={18} color="#FBBF24" />
+            <View
+              style={[
+                styles.iconContainer,
+                { backgroundColor: colors.tertiaryBackground },
+              ]}
+            >
+              <Feather name="bell" size={18} color={colors.secondaryText} />
             </View>
             <View style={styles.textContainer}>
-              <Text style={styles.title}>Enable notifications</Text>
-              <Text style={styles.subtitle}>{subtitle}</Text>
+              <Text style={[styles.title, { color: colors.text }]}>
+                Enable notifications
+              </Text>
+              <Text style={[styles.subtitle, { color: colors.secondaryText }]}>
+                {subtitle}
+              </Text>
             </View>
           </View>
           <Pressable
@@ -73,43 +89,38 @@ export function PushNotificationPromptSection() {
             disabled={busy}
             accessibilityRole="button"
             accessibilityLabel={primaryLabel}
-            style={styles.button}
+            style={[
+              styles.button,
+              { backgroundColor: colors.tertiaryBackground },
+            ]}
           >
             {busy ? (
-              <ActivityIndicator color={getNativeDefault("text")} />
+              <ActivityIndicator color={colors.text} />
             ) : (
-              <Text style={styles.buttonText}>{primaryLabel}</Text>
+              <Text style={[styles.buttonText, { color: colors.text }]}>
+                {primaryLabel}
+              </Text>
             )}
           </Pressable>
         </View>
-      </SectionCard>
+      </View>
     </View>
   );
 }
 
 const styles = StyleSheet.create({
-  container: {
-    gap: 12,
-  },
+  container: { gap: 12 },
   sectionTitle: {
     paddingHorizontal: 4,
     fontFamily: "Inter_400Regular",
     fontSize: 12,
-    textTransform: "uppercase",
-    letterSpacing: 0.8,
-    color: "rgba(245, 158, 11, 0.9)",
   },
   card: {
     overflow: "hidden",
     borderRadius: 16,
-    borderWidth: 1,
-    borderColor: getNativeDefault("separator"),
-    backgroundColor: getNativeDefault("secondaryBackground"),
+    borderWidth: StyleSheet.hairlineWidth,
   },
-  cardContent: {
-    gap: 12,
-    padding: 16,
-  },
+  cardContent: { gap: 12, padding: 16 },
   row: {
     flexDirection: "row",
     alignItems: "flex-start",
@@ -121,32 +132,17 @@ const styles = StyleSheet.create({
     alignItems: "center",
     justifyContent: "center",
     borderRadius: 12,
-    backgroundColor: "rgba(245, 158, 11, 0.15)",
   },
-  textContainer: {
-    minWidth: 0,
-    flex: 1,
-  },
-  title: {
-    ...Typography.bodyMedium,
-    color: getNativeDefault("text"),
-  },
-  subtitle: {
-    marginTop: 4,
-    ...Typography.small,
-    color: getNativeDefault("secondaryText"),
-  },
+  textContainer: { minWidth: 0, flex: 1 },
+  title: { ...Typography.bodyMedium },
+  subtitle: { marginTop: 4, ...Typography.small },
   button: {
     flexDirection: "row",
     alignItems: "center",
     justifyContent: "center",
     gap: 8,
     borderRadius: 12,
-    backgroundColor: getNativeDefault("tertiaryBackground"),
-    paddingVertical: 14,
+    paddingVertical: 12,
   },
-  buttonText: {
-    ...Typography.bodyMedium,
-    color: getNativeDefault("text"),
-  },
+  buttonText: { ...Typography.bodyMedium },
 });

@@ -1,5 +1,5 @@
 import { useProfileActions } from "@/hooks/use-profile-actions";
-import { getNativeDefault } from "@/theme/colors";
+import { useThemeColors } from "@/hooks/use-theme-colors";
 import {
   BottomSheet,
   Button,
@@ -22,6 +22,7 @@ import {
   foregroundStyle,
   frame,
   padding,
+  preferredColorScheme,
   presentationDetents,
   presentationDragIndicator,
 } from "@expo/ui/swift-ui/modifiers";
@@ -43,6 +44,7 @@ type Props = {
 };
 
 export function DeleteAccountModalIOS({ visible, onClose, email }: Props) {
+  const { colors, scheme } = useThemeColors();
   const [phrase, setPhrase] = useState("");
   const isGlassAvailable = isLiquidGlassAvailable();
   const { deleting, deleteError, handleDeleteAccount } = useProfileActions();
@@ -70,31 +72,31 @@ export function DeleteAccountModalIOS({ visible, onClose, email }: Props) {
           padding({ top: 24, bottom: 20, horizontal: 24 }),
           presentationDragIndicator("visible"),
           presentationDetents(["large", "medium"]),
+          preferredColorScheme(scheme),
         ]}
       >
         <VStack spacing={20} alignment="leading">
           <VStack spacing={12} alignment="leading">
-            {/* warning icon */}
             <HStack
               modifiers={[
                 frame({ width: 56, height: 56 }),
-                background("rgba(239, 68, 68, 0.1)"),
+                background(colors.dangerMuted),
                 cornerRadius(16),
               ]}
               alignment="center"
             >
               <Spacer />
               <SwiftUIImage
-                systemName="exclamationmark.triangle.fill"
+                systemName="exclamationmark.triangle"
                 size={24}
-                modifiers={[foregroundStyle("#EF4444")]}
+                modifiers={[foregroundStyle(colors.danger)]}
               />
               <Spacer />
             </HStack>
             <Text
               modifiers={[
-                font({ size: 20, weight: "bold" }),
-                foregroundStyle(getNativeDefault("text")),
+                font({ size: 20, weight: "medium" }),
+                foregroundStyle(colors.text),
               ]}
             >
               This is permanent
@@ -102,7 +104,7 @@ export function DeleteAccountModalIOS({ visible, onClose, email }: Props) {
             <Text
               modifiers={[
                 font({ size: 14 }),
-                foregroundStyle(getNativeDefault("secondaryText")),
+                foregroundStyle(colors.secondaryText),
                 fixedSize({ horizontal: false, vertical: true }),
               ]}
             >
@@ -116,7 +118,7 @@ export function DeleteAccountModalIOS({ visible, onClose, email }: Props) {
             alignment="leading"
             modifiers={[
               padding({ all: 16 }),
-              background(getNativeDefault("secondaryBackground")),
+              background(colors.secondaryBackground),
               cornerRadius(16),
             ]}
           >
@@ -124,7 +126,7 @@ export function DeleteAccountModalIOS({ visible, onClose, email }: Props) {
               <Text
                 modifiers={[
                   font({ size: 14, weight: "medium" }),
-                  foregroundStyle(getNativeDefault("text")),
+                  foregroundStyle(colors.text),
                 ]}
               >
                 What gets erased:
@@ -136,7 +138,7 @@ export function DeleteAccountModalIOS({ visible, onClose, email }: Props) {
                 <Text
                   modifiers={[
                     font({ size: 14 }),
-                    foregroundStyle(getNativeDefault("secondaryText")),
+                    foregroundStyle(colors.secondaryText),
                     padding({ leading: 8 }),
                   ]}
                 >
@@ -150,14 +152,14 @@ export function DeleteAccountModalIOS({ visible, onClose, email }: Props) {
             <Text
               modifiers={[
                 font({ size: 14 }),
-                foregroundStyle(getNativeDefault("secondaryText")),
+                foregroundStyle(colors.secondaryText),
               ]}
             >
               Type{" "}
               <Text
                 modifiers={[
-                  font({ weight: "bold" }),
-                  foregroundStyle(getNativeDefault("text")),
+                  font({ weight: "medium" }),
+                  foregroundStyle(colors.text),
                 ]}
               >
                 {CONFIRM_PHRASE}
@@ -166,7 +168,7 @@ export function DeleteAccountModalIOS({ visible, onClose, email }: Props) {
             </Text>
             <ZStack
               modifiers={[
-                background(getNativeDefault("secondaryBackground")),
+                background(colors.secondaryBackground),
                 cornerRadius(16),
               ]}
             >
@@ -175,7 +177,7 @@ export function DeleteAccountModalIOS({ visible, onClose, email }: Props) {
                 onTextChange={setPhrase}
                 modifiers={[
                   font({ size: 16 }),
-                  foregroundStyle(getNativeDefault("text")),
+                  foregroundStyle(colors.text),
                   padding({ horizontal: 14, vertical: 12 }),
                 ]}
               />
@@ -186,12 +188,15 @@ export function DeleteAccountModalIOS({ visible, onClose, email }: Props) {
             <VStack
               modifiers={[
                 padding({ all: 12 }),
-                background("rgba(239, 68, 68, 0.1)"),
+                background(colors.dangerMuted),
                 cornerRadius(16),
               ]}
             >
               <Text
-                modifiers={[font({ size: 12 }), foregroundStyle("#EF4444")]}
+                modifiers={[
+                  font({ size: 12 }),
+                  foregroundStyle(colors.danger),
+                ]}
               >
                 {deleteError}
               </Text>
@@ -219,9 +224,9 @@ export function DeleteAccountModalIOS({ visible, onClose, email }: Props) {
               ) : (
                 <Text
                   modifiers={[
-                    font({ size: 16, weight: "bold" }),
+                    font({ size: 16, weight: "medium" }),
                     foregroundStyle(
-                      canConfirm ? "#FFFFFF" : "rgba(255, 255, 255, 0.4)",
+                      canConfirm ? "#ffffff" : "rgba(255, 255, 255, 0.4)",
                     ),
                   ]}
                 >

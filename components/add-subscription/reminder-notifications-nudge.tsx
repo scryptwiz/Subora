@@ -1,6 +1,6 @@
 import { useNotificationPermission } from "@/contexts/notification-permission-context";
 import { usePreferences } from "@/contexts/preferences-context";
-import { getNativeDefault } from "@/theme/colors";
+import { useThemeColors } from "@/hooks/use-theme-colors";
 import { Typography } from "@/theme/typography";
 import { Feather } from "@expo/vector-icons";
 import { useRouter } from "expo-router";
@@ -11,12 +11,12 @@ import {
   Pressable,
   StyleSheet,
   Text,
-  useColorScheme,
   View,
 } from "react-native";
 
 export function ReminderNotificationsNudge() {
   const router = useRouter();
+  const { colors, isDark } = useThemeColors();
   const { notificationsEnabled, loading: prefsLoading } = usePreferences();
   const {
     permissionStatus,
@@ -48,12 +48,11 @@ export function ReminderNotificationsNudge() {
     }
   };
 
-  const isDark = useColorScheme() !== "light";
   const amberColor = isDark ? "#FBBF24" : "#D97706";
   const osLabel = permissionStatus === "denied" ? "Open Settings" : "Allow";
 
   return (
-    <View style={styles.container}>
+    <View style={[styles.container, { borderTopColor: colors.separator }]}>
       {showEnableNotificationsCue ? (
         <View style={styles.row}>
           <Feather
@@ -117,29 +116,34 @@ export function ReminderNotificationsNudge() {
       ) : null}
       {showPrefsNudge ? (
         <Pressable
-          onPress={() => router.push("/(home)/notifications")}
-          style={styles.prefsNudge}
+          onPress={() => router.push("/(home)/Notifications")}
+          style={[
+            styles.prefsNudge,
+            { backgroundColor: colors.tertiaryBackground },
+          ]}
           accessibilityRole="button"
           accessibilityLabel="Open notification settings"
         >
           <Feather
             name="settings"
             size={16}
-            color={getNativeDefault("secondaryText")}
+            color={colors.secondaryText}
             style={styles.settingsIcon}
           />
           <View style={styles.textContainer}>
-            <Text style={styles.prefsTitle}>
+            <Text style={[styles.prefsTitle, { color: colors.text }]}>
               Renewal alerts are off in Subora
             </Text>
-            <Text style={styles.prefsDescription}>
+            <Text
+              style={[styles.prefsDescription, { color: colors.secondaryText }]}
+            >
               Tap to open Notifications and turn renewal reminders on.
             </Text>
           </View>
           <Feather
             name="chevron-right"
             size={16}
-            color={getNativeDefault("secondaryText")}
+            color={colors.secondaryText}
             style={styles.chevronIcon}
           />
         </Pressable>
@@ -151,8 +155,7 @@ export function ReminderNotificationsNudge() {
 const styles = StyleSheet.create({
   container: {
     gap: 8,
-    borderTopWidth: 1,
-    borderTopColor: getNativeDefault("separator"),
+    borderTopWidth: StyleSheet.hairlineWidth,
     paddingHorizontal: 16,
     paddingVertical: 12,
   },
@@ -161,26 +164,12 @@ const styles = StyleSheet.create({
     alignItems: "flex-start",
     gap: 8,
   },
-  bellIcon: {
-    marginTop: 2,
-  },
-  settingsIcon: {
-    marginTop: 2,
-  },
-  chevronIcon: {
-    marginTop: 2,
-  },
-  textContainer: {
-    minWidth: 0,
-    flex: 1,
-  },
-  amberTitle: {
-    ...Typography.captionMedium,
-  },
-  amberDescription: {
-    marginTop: 2,
-    ...Typography.caption,
-  },
+  bellIcon: { marginTop: 2 },
+  settingsIcon: { marginTop: 2 },
+  chevronIcon: { marginTop: 2 },
+  textContainer: { minWidth: 0, flex: 1 },
+  amberTitle: { ...Typography.captionMedium },
+  amberDescription: { marginTop: 2, ...Typography.caption },
   amberButton: {
     marginTop: 8,
     alignSelf: "flex-start",
@@ -188,25 +177,15 @@ const styles = StyleSheet.create({
     paddingHorizontal: 12,
     paddingVertical: 6,
   },
-  amberButtonText: {
-    ...Typography.caption,
-  },
+  amberButtonText: { ...Typography.caption },
   prefsNudge: {
     flexDirection: "row",
     alignItems: "flex-start",
     gap: 8,
     borderRadius: 12,
-    backgroundColor: getNativeDefault("secondaryBackground"),
     paddingHorizontal: 12,
     paddingVertical: 10,
   },
-  prefsTitle: {
-    ...Typography.captionMedium,
-    color: getNativeDefault("text"),
-  },
-  prefsDescription: {
-    marginTop: 2,
-    ...Typography.caption,
-    color: getNativeDefault("secondaryText"),
-  },
+  prefsTitle: { ...Typography.captionMedium },
+  prefsDescription: { marginTop: 2, ...Typography.caption },
 });

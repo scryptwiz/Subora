@@ -39,7 +39,7 @@ export function EdgeSwipeBack({ children }: { children: React.ReactNode }) {
             {children}
             <GestureDetector gesture={pan}>
                 <View
-                    className='absolute bottom-0 left-0 top-0 z-[100] w-8'
+                    className='absolute bottom-0 left-0 top-0 z-[100] w-5'
                     pointerEvents='box-only'
                     collapsable={false}
                 />

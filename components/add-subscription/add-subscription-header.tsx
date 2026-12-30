@@ -1,4 +1,4 @@
-import { getNativeDefault } from "@/theme/colors";
+import { useThemeColors } from "@/hooks/use-theme-colors";
 import { Typography } from "@/theme/typography";
 import { Feather } from "@expo/vector-icons";
 import {
@@ -24,30 +24,33 @@ export function AddSubscriptionHeader({
   onClose,
   onSave,
 }: AddSubscriptionHeaderProps) {
+  const { colors } = useThemeColors();
+
   return (
     <View style={styles.headerContainer}>
       <Pressable
         onPress={onClose}
         accessibilityLabel="Close"
-        style={styles.backButton}
+        style={[
+          styles.backButton,
+          {
+            borderColor: colors.separator,
+            backgroundColor: colors.secondaryBackground,
+          },
+        ]}
       >
-        <Feather name="x" size={18} color={getNativeDefault("secondaryText")} />
+        <Feather name="x" size={18} color={colors.secondaryText} />
       </Pressable>
-      <Text style={styles.headerTitle}>
+      <Text style={[styles.headerTitle, { color: colors.text }]}>
         {isEditing ? "Edit subscription" : "New subscription"}
       </Text>
       <Pressable onPress={onSave} disabled={!isValid || saving} hitSlop={8}>
         {saving ? (
-          <ActivityIndicator
-            color={getNativeDefault("secondaryText")}
-            size="small"
-          />
+          <ActivityIndicator color={colors.secondaryText} size="small" />
         ) : (
           <Text
             style={{
-              color: isValid
-                ? getNativeDefault("text")
-                : getNativeDefault("secondaryText"),
+              color: isValid ? colors.text : colors.secondaryText,
               ...Typography.smallMedium,
             }}
           >
@@ -66,17 +69,14 @@ const styles = StyleSheet.create({
     justifyContent: "space-between",
   },
   backButton: {
-    width: 40,
-    height: 40,
+    width: 44,
+    height: 44,
     alignItems: "center",
     justifyContent: "center",
-    borderRadius: 99,
-    borderWidth: 1,
-    borderColor: getNativeDefault("separator"),
-    backgroundColor: getNativeDefault("secondaryBackground"),
+    borderRadius: 12,
+    borderWidth: StyleSheet.hairlineWidth,
   },
   headerTitle: {
-    ...Typography.bodyBold,
-    color: getNativeDefault("text"),
+    ...Typography.bodyMedium,
   },
 });

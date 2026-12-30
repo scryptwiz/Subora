@@ -1,5 +1,5 @@
 import { SubscriptionLogo } from "@/components/subscriptions/subscription-logo";
-import { getNativeDefault } from "@/theme/colors";
+import { useThemeColors } from "@/hooks/use-theme-colors";
 import { Typography } from "@/theme/typography";
 import { Feather } from "@expo/vector-icons";
 import { Pressable, StyleSheet, Text, View } from "react-native";
@@ -11,6 +11,7 @@ type Props = {
 };
 
 export function BrandPreviewCard({ onPressLogo, plain }: Props) {
+  const { colors } = useThemeColors();
   const { name, effectiveDomain, iconSlug, brandColor, emoji } =
     useBrandPreview();
 
@@ -19,7 +20,19 @@ export function BrandPreviewCard({ onPressLogo, plain }: Props) {
     : (effectiveDomain ?? "Tap the icon to pick an emoji");
 
   return (
-    <View style={plain ? styles.cardContainerPlain : styles.cardContainer}>
+    <View
+      style={
+        plain
+          ? styles.cardContainerPlain
+          : [
+              styles.cardContainer,
+              {
+                backgroundColor: colors.secondaryBackground,
+                borderColor: colors.separator,
+              },
+            ]
+      }
+    >
       <Pressable
         accessibilityRole="button"
         accessibilityLabel="Change icon"
@@ -40,19 +53,27 @@ export function BrandPreviewCard({ onPressLogo, plain }: Props) {
             size={84}
           />
           {onPressLogo ? (
-            <View style={styles.editBtn}>
-              <Feather
-                name="edit-2"
-                size={12}
-                color={getNativeDefault("secondaryBackground")}
-              />
+            <View
+              style={[
+                styles.editBtn,
+                {
+                  borderColor: colors.secondaryBackground,
+                  backgroundColor: colors.text,
+                },
+              ]}
+            >
+              <Feather name="edit-2" size={12} color={colors.background} />
             </View>
           ) : null}
         </View>
       </Pressable>
-      <View style={{ alignItems: "center" }}>
-        <Text style={styles.serviceName}>{name.trim() || "Service name"}</Text>
-        <Text style={styles.serviceSubtitle}>{subtitle}</Text>
+      <View style={styles.copy}>
+        <Text style={[styles.serviceName, { color: colors.text }]}>
+          {name.trim() || "Service name"}
+        </Text>
+        <Text style={[styles.serviceSubtitle, { color: colors.secondaryText }]}>
+          {subtitle}
+        </Text>
       </View>
     </View>
   );
@@ -60,27 +81,32 @@ export function BrandPreviewCard({ onPressLogo, plain }: Props) {
 
 const styles = StyleSheet.create({
   cardContainer: {
+    width: "100%",
     alignItems: "center",
     gap: 16,
     padding: 24,
-    borderWidth: 1,
-    borderRadius: 24,
-    backgroundColor: getNativeDefault("secondaryBackground"),
-    borderColor: getNativeDefault("secondaryBackground"),
+    borderWidth: StyleSheet.hairlineWidth,
+    borderRadius: 16,
   },
   cardContainerPlain: {
+    width: "100%",
+    alignSelf: "stretch",
     alignItems: "center",
     gap: 16,
     paddingVertical: 16,
   },
+  copy: {
+    width: "100%",
+    alignItems: "center",
+  },
   serviceName: {
     ...Typography.titleBold,
-    color: getNativeDefault("text"),
+    textAlign: "center",
   },
   serviceSubtitle: {
     ...Typography.caption,
-    marginTop: 1,
-    color: getNativeDefault("secondaryText"),
+    marginTop: 4,
+    textAlign: "center",
   },
   editBtn: {
     position: "absolute",
@@ -91,8 +117,6 @@ const styles = StyleSheet.create({
     alignItems: "center",
     justifyContent: "center",
     borderWidth: 1,
-    borderColor: getNativeDefault("secondaryBackground"),
-    backgroundColor: getNativeDefault("text"),
     borderRadius: 99,
   },
 });

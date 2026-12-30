@@ -1,13 +1,10 @@
-import {
-  likelihoodBadgeContainerClass,
-  likelihoodBadgeTextClass,
-  likelihoodLabel,
-} from "@/lib/pdf-import/likelihood-style";
+import { useThemeColors } from "@/hooks/use-theme-colors";
+import { likelihoodLabel } from "@/lib/pdf-import/likelihood-style";
 import { formatCurrency } from "@/lib/subscriptions";
-import type { ImportRowState } from "@/types/pdf-import";
+import type { ImportRowState, SubscriptionLikelihood } from "@/types/pdf-import";
 import { Feather } from "@expo/vector-icons";
 import React from "react";
-import { Pressable, Text, View } from "react-native";
+import { Pressable, StyleSheet, Text, View } from "react-native";
 
 type ImportPdfRowProps = {
   row: ImportRowState;
@@ -16,12 +13,40 @@ type ImportPdfRowProps = {
   onRemove: () => void;
 };
 
+function badgeColors(
+  likelihood: SubscriptionLikelihood,
+  colors: ReturnType<typeof useThemeColors>["colors"],
+) {
+  switch (likelihood) {
+    case "high":
+      return {
+        bg: colors.tertiaryBackground,
+        fg: colors.positive,
+        border: colors.separator,
+      };
+    case "medium":
+      return {
+        bg: colors.tertiaryBackground,
+        fg: colors.secondaryText,
+        border: colors.separator,
+      };
+    case "low":
+    case "not":
+      return {
+        bg: colors.tertiaryBackground,
+        fg: colors.mutedText,
+        border: colors.separator,
+      };
+  }
+}
+
 export function ImportPdfRow({
   row,
   onToggleSelected,
   onEdit,
   onRemove,
 }: ImportPdfRowProps) {
+  const { colors } = useThemeColors();
   const { line, selected } = row;
   const title = line.suggestedName ?? line.merchantGuess ?? line.rawDescription;
   const dateLabel = line.transactionDate
@@ -30,50 +55,64 @@ export function ImportPdfRow({
         day: "numeric",
       }).format(new Date(line.transactionDate))
     : null;
+  const badge = badgeColors(line.subscriptionLikelihood, colors);
 
   return (
-    <View className="flex-row items-start gap-3 rounded-2xl border border-[#27272A] bg-[#16161A] p-3">
+    <View
+      style={[
+        styles.card,
+        {
+          borderColor: colors.separator,
+          backgroundColor: colors.secondaryBackground,
+        },
+      ]}
+    >
       <Pressable
         onPress={onToggleSelected}
         accessibilityRole="checkbox"
         accessibilityState={{ checked: selected }}
-        className={`mt-0.5 h-6 w-6 items-center justify-center rounded-md border ${
-          selected ? "border-white bg-white" : "border-[#52525B] bg-transparent"
-        }`}
+        style={[
+          styles.checkbox,
+          {
+            borderColor: selected ? colors.text : colors.separator,
+            backgroundColor: selected ? colors.text : "transparent",
+          },
+        ]}
       >
-        {selected ? <Feather name="check" size={14} color="#111111" /> : null}
+        {selected ? (
+          <Feather name="check" size={14} color={colors.background} />
+        ) : null}
       </Pressable>
 
-      <View className="min-w-0 flex-1 gap-1">
-        <View className="flex-row flex-wrap items-center gap-2">
-          <Text
-            className="shrink font-inter text-sm font-semibold text-white"
-            numberOfLines={2}
-          >
+      <View style={styles.body}>
+        <View style={styles.titleRow}>
+          <Text style={[styles.title, { color: colors.text }]} numberOfLines={2}>
             {title}
           </Text>
           <View
-            className={`rounded-full px-2 py-0.5 ${likelihoodBadgeContainerClass(line.subscriptionLikelihood)}`}
+            style={[
+              styles.badge,
+              { backgroundColor: badge.bg, borderColor: badge.border },
+            ]}
           >
-            <Text
-              className={`font-inter text-[10px] font-medium ${likelihoodBadgeTextClass(line.subscriptionLikelihood)}`}
-            >
+            <Text style={[styles.badgeText, { color: badge.fg }]}>
               {likelihoodLabel(line.subscriptionLikelihood)}
             </Text>
           </View>
         </View>
-        <Text className="font-inter text-xs text-[#A1A1AA]" numberOfLines={1}>
+        <Text
+          style={[styles.meta, { color: colors.secondaryText }]}
+          numberOfLines={1}
+        >
           {line.rawDescription}
         </Text>
-        <View className="flex-row items-center justify-between">
-          <Text className="font-inter text-sm text-white">
-            {formatCurrency(line.amount, line.currency)}
-            {dateLabel ? ` · ${dateLabel}` : ""}
-          </Text>
-        </View>
+        <Text style={[styles.amount, { color: colors.text }]}>
+          {formatCurrency(line.amount, line.currency)}
+          {dateLabel ? ` · ${dateLabel}` : ""}
+        </Text>
         {line.rationale ? (
           <Text
-            className="font-inter text-[11px] leading-4 text-[#9CA3AF]"
+            style={[styles.rationale, { color: colors.mutedText }]}
             numberOfLines={2}
           >
             {line.rationale}
@@ -81,22 +120,90 @@ export function ImportPdfRow({
         ) : null}
       </View>
 
-      <View className="gap-2">
+      <View style={styles.actions}>
         <Pressable
           onPress={onEdit}
           accessibilityLabel="Edit before import"
-          className="h-8 w-8 items-center justify-center rounded-lg border border-[#27272A]"
+          style={[styles.iconBtn, { borderColor: colors.separator }]}
         >
-          <Feather name="edit-2" size={14} color="#D4D4D8" />
+          <Feather name="edit-2" size={14} color={colors.secondaryText} />
         </Pressable>
         <Pressable
           onPress={onRemove}
           accessibilityLabel="Remove from list"
-          className="h-8 w-8 items-center justify-center rounded-lg border border-[#27272A]"
+          style={[styles.iconBtn, { borderColor: colors.separator }]}
         >
-          <Feather name="trash-2" size={14} color="#D4D4D8" />
+          <Feather name="trash-2" size={14} color={colors.secondaryText} />
         </Pressable>
       </View>
     </View>
   );
 }
+
+const styles = StyleSheet.create({
+  card: {
+    flexDirection: "row",
+    alignItems: "flex-start",
+    gap: 12,
+    borderRadius: 16,
+    borderWidth: StyleSheet.hairlineWidth,
+    padding: 12,
+  },
+  checkbox: {
+    marginTop: 2,
+    height: 24,
+    width: 24,
+    alignItems: "center",
+    justifyContent: "center",
+    borderRadius: 6,
+    borderWidth: 1,
+  },
+  body: { minWidth: 0, flex: 1, gap: 4 },
+  titleRow: {
+    flexDirection: "row",
+    flexWrap: "wrap",
+    alignItems: "center",
+    gap: 8,
+  },
+  title: {
+    flexShrink: 1,
+    fontFamily: "Inter_500Medium",
+    fontSize: 14,
+    lineHeight: 20,
+  },
+  badge: {
+    borderRadius: 8,
+    borderWidth: StyleSheet.hairlineWidth,
+    paddingHorizontal: 8,
+    paddingVertical: 2,
+  },
+  badgeText: {
+    fontFamily: "Inter_500Medium",
+    fontSize: 10,
+    lineHeight: 14,
+  },
+  meta: {
+    fontFamily: "Inter_400Regular",
+    fontSize: 12,
+    lineHeight: 16,
+  },
+  amount: {
+    fontFamily: "Inter_400Regular",
+    fontSize: 14,
+    lineHeight: 20,
+  },
+  rationale: {
+    fontFamily: "Inter_400Regular",
+    fontSize: 12,
+    lineHeight: 16,
+  },
+  actions: { gap: 8 },
+  iconBtn: {
+    height: 32,
+    width: 32,
+    alignItems: "center",
+    justifyContent: "center",
+    borderRadius: 8,
+    borderWidth: StyleSheet.hairlineWidth,
+  },
+});

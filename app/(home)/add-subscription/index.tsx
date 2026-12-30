@@ -4,13 +4,14 @@ import {
   useBrandPreview,
 } from "@/components/add-subscription/brand-preview-card/context";
 import { EmojiPickerModal } from "@/components/add-subscription/emoji-picker-modal";
-import { getNativeDefault } from "@/theme/colors";
+import { useThemeColors } from "@/hooks/use-theme-colors";
 import { useState } from "react";
 import { KeyboardAvoidingView, Platform, StyleSheet, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 function AddSubscriptionScreenInner() {
   const insets = useSafeAreaInsets();
+  const { colors } = useThemeColors();
   const { emoji, handleEmojiSelect } = useBrandPreview();
   const [emojiPickerOpen, setEmojiPickerOpen] = useState(false);
 
@@ -19,7 +20,10 @@ function AddSubscriptionScreenInner() {
       behavior={"padding"}
       style={[
         styles.container,
-        { paddingTop: Platform.OS === "android" ? insets.top : 0 },
+        {
+          paddingTop: Platform.OS === "android" ? insets.top : 0,
+          backgroundColor: colors.background,
+        },
       ]}
     >
       <View style={styles.content}>
@@ -48,7 +52,6 @@ export default function AddSubscriptionScreen() {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: getNativeDefault("background"),
   },
   content: {
     flex: 1,

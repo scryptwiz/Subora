@@ -1,4 +1,4 @@
-import { getNativeDefault } from "@/theme/colors";
+import { useThemeColors } from "@/hooks/use-theme-colors";
 import { Typography } from "@/theme/typography";
 import { Feather } from "@expo/vector-icons";
 import React from "react";
@@ -11,14 +11,13 @@ export function FieldLabel({
   icon: React.ComponentProps<typeof Feather>["name"];
   label: string;
 }) {
+  const { colors } = useThemeColors();
   return (
     <View style={styles.labelContainer}>
-      <Feather
-        name={icon}
-        size={14}
-        color={getNativeDefault("secondaryText")}
-      />
-      <Text style={styles.labelText}>{label}</Text>
+      <Feather name={icon} size={14} color={colors.secondaryText} />
+      <Text style={[styles.labelText, { color: colors.secondaryText }]}>
+        {label}
+      </Text>
     </View>
   );
 }
@@ -34,24 +33,29 @@ export function DetailRow({
   value: string;
   onPress: () => void;
 }) {
+  const { colors } = useThemeColors();
   return (
     <Pressable onPress={onPress} style={styles.rowContainer}>
-      <View style={styles.iconContainer}>
-        <Feather name={icon} size={16} color={getNativeDefault("text")} />
+      <View
+        style={[
+          styles.iconContainer,
+          { backgroundColor: colors.tertiaryBackground },
+        ]}
+      >
+        <Feather name={icon} size={16} color={colors.secondaryText} />
       </View>
-      <Text style={styles.rowTitle}>{title}</Text>
-      <Text style={styles.rowValue}>{value}</Text>
-      <Feather
-        name="chevron-right"
-        size={16}
-        color={getNativeDefault("secondaryText")}
-      />
+      <Text style={[styles.rowTitle, { color: colors.text }]}>{title}</Text>
+      <Text style={[styles.rowValue, { color: colors.secondaryText }]}>
+        {value}
+      </Text>
+      <Feather name="chevron-right" size={16} color={colors.mutedText} />
     </Pressable>
   );
 }
 
 export function RowDivider() {
-  return <View style={styles.divider} />;
+  const { colors } = useThemeColors();
+  return <View style={[styles.divider, { backgroundColor: colors.separator }]} />;
 }
 
 const styles = StyleSheet.create({
@@ -62,9 +66,6 @@ const styles = StyleSheet.create({
   },
   labelText: {
     ...Typography.caption,
-    textTransform: "uppercase",
-    letterSpacing: 1.2,
-    color: getNativeDefault("secondaryText"),
   },
   rowContainer: {
     flexDirection: "row",
@@ -74,25 +75,21 @@ const styles = StyleSheet.create({
     paddingVertical: 16,
   },
   iconContainer: {
-    height: 36,
-    width: 36,
+    height: 32,
+    width: 32,
     alignItems: "center",
     justifyContent: "center",
-    borderRadius: 12,
-    backgroundColor: getNativeDefault("secondaryBackground"),
+    borderRadius: 8,
   },
   rowTitle: {
     flex: 1,
     ...Typography.bodyMedium,
-    color: getNativeDefault("text"),
   },
   rowValue: {
     ...Typography.small,
-    color: getNativeDefault("secondaryText"),
   },
   divider: {
-    marginLeft: 64,
+    marginLeft: 60,
     height: StyleSheet.hairlineWidth,
-    backgroundColor: getNativeDefault("separator"),
   },
 });

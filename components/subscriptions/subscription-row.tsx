@@ -1,7 +1,13 @@
-import { getNativeDefault } from "@/theme/colors";
+import { useThemeColors } from "@/hooks/use-theme-colors";
 import { Typography } from "@/theme/typography";
 import { Feather } from "@expo/vector-icons";
-import { Pressable, StyleSheet, Switch, Text, View } from "react-native";
+import {
+  Pressable,
+  StyleSheet,
+  Text,
+  View,
+  type AccessibilityActionEvent,
+} from "react-native";
 import {
   billingCycleLabel,
   formatCurrency,
@@ -15,66 +21,91 @@ type Variant = "history" | "list";
 type Props = {
   subscription: Subscription;
   variant?: Variant;
-  onToggleActive?: (next: boolean) => void;
   onPress: () => void;
+  /** Swipe actions, exposed here so VoiceOver and TalkBack can reach them. */
+  onToggleActive: () => void;
+  onDelete: () => void;
 };
 
 export function SubscriptionRow({
   subscription,
   variant = "list",
-  onToggleActive,
   onPress,
+  onToggleActive,
+  onDelete,
 }: Props) {
-  const renewalLabel = renewalCountdownLabel(subscription.nextRenewal);
+  const { colors } = useThemeColors();
+  const { active } = subscription;
+  const primaryColor = active ? colors.text : colors.secondaryText;
+  const statusLabel = active
+    ? renewalCountdownLabel(subscription.nextRenewal)
+    : "Paused";
   const cycleLabel = billingCycleLabel(subscription.billingCycle);
 
   const rowBody = (
     <>
-      <SubscriptionLogo
-        name={subscription.name}
-        domain={subscription.domain}
-        iconSlug={subscription.iconSlug}
-        emoji={subscription.emoji}
-        size={44}
-      />
-
-      <View style={{ flex: 1 }}>
-        <Text style={styles.subscriptionName}>{subscription.name}</Text>
-        <Text style={styles.renewalLabel}>{renewalLabel}</Text>
+      <View style={active ? undefined : styles.pausedLogo}>
+        <SubscriptionLogo
+          name={subscription.name}
+          domain={subscription.domain}
+          iconSlug={subscription.iconSlug}
+          emoji={subscription.emoji}
+          size={44}
+        />
       </View>
 
-      <View style={{ alignItems: "flex-end" }}>
-        <Text style={styles.priceLabel}>
+      <View style={styles.copy}>
+        <Text style={[styles.subscriptionName, { color: primaryColor }]}>
+          {subscription.name}
+        </Text>
+        <Text style={[styles.renewalLabel, { color: colors.secondaryText }]}>
+          {statusLabel}
+        </Text>
+      </View>
+
+      <View style={styles.amount}>
+        <Text style={[styles.priceLabel, { color: primaryColor }]}>
           {formatCurrency(subscription.price, subscription.currency)}
         </Text>
-        <Text style={styles.cycleLabel}>{cycleLabel}</Text>
+        <Text style={[styles.cycleLabel, { color: colors.secondaryText }]}>
+          {cycleLabel}
+        </Text>
       </View>
     </>
   );
 
+  const accessibilityProps = {
+    accessibilityRole: "button" as const,
+    accessibilityLabel: `Edit ${subscription.name}, ${statusLabel}`,
+    accessibilityActions: [
+      { name: "toggleActive", label: active ? "Deactivate" : "Reactivate" },
+      { name: "delete", label: "Delete" },
+    ],
+    onAccessibilityAction: (e: AccessibilityActionEvent) => {
+      if (e.nativeEvent.actionName === "toggleActive") onToggleActive();
+      if (e.nativeEvent.actionName === "delete") onDelete();
+    },
+  };
+
+  const cardStyle = [
+    styles.container,
+    {
+      borderColor: colors.separator,
+      backgroundColor: colors.secondaryBackground,
+    },
+  ];
+
   if (variant === "list") {
     return (
-      <View style={styles.container}>
+      <View style={cardStyle}>
         <Pressable
           onPress={onPress}
           style={styles.pressable}
-          accessibilityRole="button"
-          accessibilityLabel={`Edit ${subscription.name}`}
+          {...accessibilityProps}
         >
           {rowBody}
         </Pressable>
-        <View style={styles.switchContainer}>
-          {onToggleActive ? (
-            <Switch
-              value={subscription.active}
-              onValueChange={onToggleActive}
-              thumbColor="#FFFFFF"
-              ios_backgroundColor="#27272A"
-            />
-          ) : (
-            <Feather name="chevron-right" size={18} color="#52525B" />
-          )}
-        </View>
+        <Feather name="chevron-right" size={18} color={colors.mutedText} />
       </View>
     );
   }
@@ -82,9 +113,8 @@ export function SubscriptionRow({
   return (
     <Pressable
       onPress={onPress}
-      style={styles.container}
-      accessibilityRole="button"
-      accessibilityLabel={`Edit ${subscription.name}`}
+      style={cardStyle}
+      {...accessibilityProps}
     >
       {rowBody}
     </Pressable>
@@ -95,41 +125,41 @@ const styles = StyleSheet.create({
   container: {
     flexDirection: "row",
     alignItems: "center",
-    gap: 16,
+    gap: 12,
     borderRadius: 16,
-    borderWidth: 1,
-    borderColor: getNativeDefault("separator"),
+    borderWidth: StyleSheet.hairlineWidth,
     paddingHorizontal: 16,
-    paddingVertical: 16,
-    backgroundColor: getNativeDefault("secondaryBackground"),
+    paddingVertical: 12,
+    minHeight: 68,
   },
-  switchContainer: {
+  copy: {
+    flex: 1,
+    minWidth: 0,
+  },
+  amount: {
     alignItems: "flex-end",
-    justifyContent: "center",
   },
+  pausedLogo: { opacity: 0.5 },
   pressable: {
     flex: 1,
-    gap: 16,
+    gap: 12,
     minWidth: 0,
     flexDirection: "row",
     alignItems: "center",
   },
   subscriptionName: {
     ...Typography.bodyMedium,
-    color: getNativeDefault("text"),
   },
   renewalLabel: {
-    marginTop: 0.5,
-    color: getNativeDefault("secondaryText"),
+    marginTop: 2,
     ...Typography.caption,
   },
   priceLabel: {
-    color: getNativeDefault("text"),
     ...Typography.bodyMedium,
+    fontVariant: ["tabular-nums"],
   },
   cycleLabel: {
-    marginTop: 0.5,
-    color: getNativeDefault("secondaryText"),
+    marginTop: 2,
     ...Typography.caption,
   },
 });

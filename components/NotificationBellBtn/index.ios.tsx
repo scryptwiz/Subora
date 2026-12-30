@@ -1,4 +1,4 @@
-import { getNativeDefault } from "@/theme/colors";
+import { useThemeColors } from "@/hooks/use-theme-colors";
 import { Button, Host, Image } from "@expo/ui/swift-ui";
 import {
   background,
@@ -11,8 +11,9 @@ import { isLiquidGlassAvailable } from "expo-glass-effect";
 import { router } from "expo-router";
 
 export default function NotificationBellBtn() {
+  const { scheme, colors } = useThemeColors();
   return (
-    <Host colorScheme="dark" matchContents>
+    <Host colorScheme={scheme} matchContents>
       <Button
         onPress={() => router.push("/(home)/Notifications")}
         modifiers={[
@@ -26,7 +27,7 @@ export default function NotificationBellBtn() {
           size={20}
           modifiers={[
             clipShape("circle"),
-            foregroundStyle(getNativeDefault("text")),
+            foregroundStyle(colors.text),
             padding({ vertical: 6, horizontal: 0 }),
           ]}
         />

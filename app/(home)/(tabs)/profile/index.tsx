@@ -10,8 +10,8 @@ import { SectionCard } from "@/components/settings/SettingsSectionCard";
 import { getCurrencyOption } from "@/constants/currencies";
 import { usePreferences } from "@/contexts/preferences-context";
 import { useProfileActions } from "@/hooks/use-profile-actions";
+import { useThemeColors } from "@/hooks/use-theme-colors";
 import { profileDisplayName } from "@/lib/profile-display-name";
-import { getNativeDefault } from "@/theme/colors";
 import { Typography } from "@/theme/typography";
 import { useUser } from "@clerk/expo";
 import Constants from "expo-constants";
@@ -24,6 +24,7 @@ export default function ProfileScreen() {
   const insets = useSafeAreaInsets();
   const router = useRouter();
   const { user } = useUser();
+  const { colors } = useThemeColors();
   const [scrollY] = useState(() => new Animated.Value(0));
 
   const onScroll = Animated.event(
@@ -66,11 +67,11 @@ export default function ProfileScreen() {
         headerShown: false,
         headerLargeTitle: true,
         headerTransparent: true,
-        headerTintColor: "#FFFFFF",
-        contentStyle: { backgroundColor: "#111111" },
+        headerTintColor: colors.text,
+        contentStyle: { backgroundColor: colors.background },
       }}
     >
-      <View style={styles.container}>
+      <View style={[styles.container, { backgroundColor: colors.background }]}>
         <Animated.ScrollView
           style={styles.scrollView}
           contentContainerStyle={{
@@ -85,11 +86,23 @@ export default function ProfileScreen() {
           keyboardShouldPersistTaps="handled"
         >
           {/* Profile card */}
-          <View style={styles.profileCard}>
+          <View
+            style={[
+              styles.profileCard,
+              {
+                borderColor: colors.separator,
+                backgroundColor: colors.secondaryBackground,
+              },
+            ]}
+          >
             <ProfileImage />
             <View style={styles.profileInfo}>
-              <Text style={styles.displayName}>{displayName}</Text>
-              <Text style={styles.email}>{email}</Text>
+              <Text style={[styles.displayName, { color: colors.text }]}>
+                {displayName}
+              </Text>
+              <Text style={[styles.email, { color: colors.secondaryText }]}>
+                {email}
+              </Text>
             </View>
           </View>
 
@@ -97,7 +110,9 @@ export default function ProfileScreen() {
 
           {/* Account section */}
           <View style={styles.section}>
-            <Text style={styles.sectionTitle}>Account</Text>
+            <Text style={[styles.sectionTitle, { color: colors.mutedText }]}>
+              Account
+            </Text>
             <SectionCard>
               <SettingsRow
                 icon="user"
@@ -116,7 +131,9 @@ export default function ProfileScreen() {
 
           {/* Preferences section */}
           <View style={styles.section}>
-            <Text style={styles.sectionTitle}>Preferences</Text>
+            <Text style={[styles.sectionTitle, { color: colors.mutedText }]}>
+              Preferences
+            </Text>
             <SectionCard>
               <SettingsRow
                 icon="dollar-sign"
@@ -135,7 +152,9 @@ export default function ProfileScreen() {
 
           {/* Support */}
           <View style={styles.section}>
-            <Text style={styles.sectionTitle}>Support</Text>
+            <Text style={[styles.sectionTitle, { color: colors.mutedText }]}>
+              Support
+            </Text>
             <SectionCard>
               <SettingsRow icon="help-circle" title="Help center" />
               <SettingsRow icon="shield" title="Privacy policy" />
@@ -155,7 +174,9 @@ export default function ProfileScreen() {
 
           {/* Danger zone */}
           <View style={styles.section}>
-            <Text style={styles.dangerSectionTitle}>Danger zone</Text>
+            <Text style={[styles.dangerSectionTitle, { color: colors.danger }]}>
+              Danger zone
+            </Text>
             <SectionCard>
               <SettingsRow
                 icon="trash-2"
@@ -167,7 +188,7 @@ export default function ProfileScreen() {
             </SectionCard>
           </View>
 
-          <Text style={styles.versionText}>
+          <Text style={[styles.versionText, { color: colors.mutedText }]}>
             Subora · v{Constants.expoConfig?.version ?? "1.0.0"}
           </Text>
         </Animated.ScrollView>
@@ -214,7 +235,6 @@ export default function ProfileScreen() {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: getNativeDefault("background"),
   },
   scrollView: {
     flex: 1,
@@ -222,10 +242,8 @@ const styles = StyleSheet.create({
   profileCard: {
     alignItems: "center",
     gap: 12,
-    borderRadius: 24,
-    borderWidth: 1,
-    borderColor: getNativeDefault("separator"),
-    backgroundColor: getNativeDefault("secondaryBackground"),
+    borderRadius: 16,
+    borderWidth: StyleSheet.hairlineWidth,
     padding: 24,
   },
   profileInfo: {
@@ -233,12 +251,10 @@ const styles = StyleSheet.create({
   },
   displayName: {
     ...Typography.titleBold,
-    color: getNativeDefault("text"),
   },
   email: {
     marginTop: 4,
     ...Typography.base,
-    color: getNativeDefault("secondaryText"),
   },
   section: {
     gap: 12,
@@ -247,22 +263,15 @@ const styles = StyleSheet.create({
     paddingHorizontal: 4,
     fontFamily: "Inter_400Regular",
     fontSize: 12,
-    textTransform: "uppercase",
-    letterSpacing: 0.8,
-    color: "#737373",
   },
   dangerSectionTitle: {
     paddingHorizontal: 4,
     fontFamily: "Inter_400Regular",
     fontSize: 12,
-    textTransform: "uppercase",
-    letterSpacing: 0.8,
-    color: "rgba(248, 113, 113, 0.8)",
   },
   versionText: {
     textAlign: "center",
     fontFamily: "Inter_400Regular",
     fontSize: 12,
-    color: "#525252",
   },
 });

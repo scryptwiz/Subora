@@ -1,26 +1,9 @@
+import { useThemeColors } from "@/hooks/use-theme-colors";
 import { BlurView } from "expo-blur";
 import { Animated, Platform, StyleSheet, View } from "react-native";
 
 export const SCROLL_REVEAL_START = 40;
 export const SCROLL_REVEAL_END = 96;
-
-const styles = StyleSheet.create({
-  chrome: {
-    position: "absolute",
-    left: 0,
-    right: 0,
-    top: 0,
-    overflow: "hidden",
-    borderBottomWidth: StyleSheet.hairlineWidth,
-    borderBottomColor: "rgba(255,255,255,0.08)",
-  },
-  stickyTint: {
-    backgroundColor: "rgba(17, 17, 17, 0.35)",
-  },
-  androidStickyBg: {
-    backgroundColor: "rgba(23, 23, 28, 0.94)",
-  },
-});
 
 type Props = {
   scrollY: Animated.Value;
@@ -34,6 +17,7 @@ export function ScrollRevealTopChrome({
   topInset,
   horizontalPadding = 20,
 }: Props) {
+  const { colors, isDark } = useThemeColors();
   const opacity = scrollY.interpolate({
     inputRange: [SCROLL_REVEAL_START, SCROLL_REVEAL_END],
     outputRange: [0, 1],
@@ -50,6 +34,7 @@ export function ScrollRevealTopChrome({
           paddingBottom: 10,
           paddingHorizontal: horizontalPadding,
           opacity,
+          borderBottomColor: colors.hairline,
         },
       ]}
     >
@@ -57,14 +42,35 @@ export function ScrollRevealTopChrome({
         <>
           <BlurView
             intensity={55}
-            tint="dark"
+            tint={isDark ? "dark" : "light"}
             style={StyleSheet.absoluteFill}
           />
-          <View style={[styles.stickyTint, StyleSheet.absoluteFill]} />
+          <View
+            style={[
+              StyleSheet.absoluteFill,
+              { backgroundColor: isDark ? "rgba(20,20,21,0.35)" : "rgba(250,250,250,0.45)" },
+            ]}
+          />
         </>
       ) : (
-        <View style={[styles.androidStickyBg, StyleSheet.absoluteFill]} />
+        <View
+          style={[
+            StyleSheet.absoluteFill,
+            { backgroundColor: colors.background },
+          ]}
+        />
       )}
     </Animated.View>
   );
 }
+
+const styles = StyleSheet.create({
+  chrome: {
+    position: "absolute",
+    left: 0,
+    right: 0,
+    top: 0,
+    overflow: "hidden",
+    borderBottomWidth: StyleSheet.hairlineWidth,
+  },
+});

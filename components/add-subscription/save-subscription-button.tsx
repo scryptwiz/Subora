@@ -1,5 +1,5 @@
+import { useThemeColors } from "@/hooks/use-theme-colors";
 import { formatCurrency } from "@/lib/subscriptions";
-import { getNativeDefault } from "@/theme/colors";
 import { Typography } from "@/theme/typography";
 import { ActivityIndicator, Pressable, StyleSheet, Text } from "react-native";
 
@@ -22,6 +22,7 @@ export function SaveSubscriptionButton({
   cycle,
   onPress,
 }: SaveSubscriptionButtonProps) {
+  const { colors } = useThemeColors();
   const active = isValid && !saving;
 
   return (
@@ -30,13 +31,20 @@ export function SaveSubscriptionButton({
       disabled={!active}
       style={[
         styles.button,
-        active ? styles.buttonValid : styles.buttonInvalid,
+        {
+          backgroundColor: active ? colors.text : colors.secondaryBackground,
+        },
       ]}
     >
       {saving ? (
-        <ActivityIndicator color={getNativeDefault("background")} />
+        <ActivityIndicator color={colors.background} />
       ) : (
-        <Text style={active ? styles.textActive : styles.textInactive}>
+        <Text
+          style={[
+            styles.label,
+            { color: active ? colors.background : colors.secondaryText },
+          ]}
+        >
           {isValid
             ? isEditing
               ? `Save · ${formatCurrency(priceNumber, currency)} / ${cycle}`
@@ -52,23 +60,12 @@ export function SaveSubscriptionButton({
 
 const styles = StyleSheet.create({
   button: {
-    height: 64,
+    height: 48,
     alignItems: "center",
     justifyContent: "center",
-    borderRadius: 16,
+    borderRadius: 12,
   },
-  buttonValid: {
-    backgroundColor: getNativeDefault("text"),
-  },
-  buttonInvalid: {
-    backgroundColor: getNativeDefault("secondaryBackground"),
-  },
-  textActive: {
-    ...Typography.subheadingMedium,
-    color: getNativeDefault("background"),
-  },
-  textInactive: {
-    ...Typography.subheadingMedium,
-    color: getNativeDefault("secondaryText"),
+  label: {
+    ...Typography.bodyMedium,
   },
 });

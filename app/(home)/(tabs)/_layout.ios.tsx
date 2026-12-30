@@ -1,5 +1,5 @@
 import { useNotificationPermission } from "@/contexts/notification-permission-context";
-import { getNativeDefault } from "@/theme/colors";
+import { useThemeColors } from "@/hooks/use-theme-colors";
 import { Entypo, Feather, FontAwesome } from "@expo/vector-icons";
 import { isLiquidGlassAvailable } from "expo-glass-effect";
 import { Tabs, useRouter } from "expo-router";
@@ -7,11 +7,9 @@ import { NativeTabs } from "expo-router/unstable-native-tabs";
 import { Pressable, StyleSheet, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
-const ACTIVE = getNativeDefault("text");
-const INACTIVE = getNativeDefault("secondaryText");
 const TAB_HEIGHT = 68;
-const TAB_ICON_SIZE = 26;
-const FAB_ICON_SIZE = Math.round(TAB_ICON_SIZE * 1.35);
+const TAB_ICON_SIZE = 22;
+const FAB_ICON_SIZE = 22;
 
 const isGlassAvailable = isLiquidGlassAvailable();
 
@@ -58,26 +56,29 @@ function LiquidGlassTabLayout() {
 function ClassicTabLayout() {
   const insets = useSafeAreaInsets();
   const router = useRouter();
+  const { colors } = useThemeColors();
   const { showEnableNotificationsCue } = useNotificationPermission();
 
   const bottomInset = Math.max(insets.bottom, 10);
 
   return (
-    <View style={{ flex: 1 }}>
+    <View style={{ flex: 1, backgroundColor: colors.background }}>
       <Tabs
         screenOptions={{
           headerShown: false,
           tabBarShowLabel: false,
-          tabBarActiveTintColor: ACTIVE,
-          tabBarInactiveTintColor: INACTIVE,
+          tabBarActiveTintColor: colors.text,
+          tabBarInactiveTintColor: colors.mutedText,
           tabBarStyle: {
             ...styles.tabStyle,
             height: TAB_HEIGHT + bottomInset,
             paddingBottom: bottomInset,
+            backgroundColor: colors.tabBar,
+            borderTopColor: colors.hairline,
           },
           tabBarItemStyle: styles.tabItemStyle,
           tabBarIconStyle: { marginTop: 8 },
-          sceneStyle: { backgroundColor: getNativeDefault("background") },
+          sceneStyle: { backgroundColor: colors.background },
         }}
       >
         <Tabs.Screen
@@ -99,12 +100,12 @@ function ClassicTabLayout() {
                   onPress={() => router.push("/(home)/NewSubscription")}
                   accessibilityRole="button"
                   accessibilityLabel="Add subscription"
-                  style={styles.addSubBtn}
+                  style={[styles.addSubBtn, { backgroundColor: colors.text }]}
                 >
                   <Feather
                     name="plus"
                     size={FAB_ICON_SIZE}
-                    color={getNativeDefault("background")}
+                    color={colors.background}
                   />
                 </Pressable>
               </View>
@@ -120,7 +121,13 @@ function ClassicTabLayout() {
                 <FontAwesome name="user" size={TAB_ICON_SIZE} color={color} />
                 {showEnableNotificationsCue ? (
                   <View
-                    style={styles.notificationDot}
+                    style={[
+                      styles.notificationDot,
+                      {
+                        backgroundColor: colors.danger,
+                        borderColor: colors.background,
+                      },
+                    ]}
                     accessibilityLabel="Notifications are off"
                   />
                 ) : null}
@@ -153,9 +160,7 @@ const styles = StyleSheet.create({
     left: 0,
     right: 0,
     bottom: 0,
-    backgroundColor: getNativeDefault("background"),
-    borderTopWidth: 0,
-    borderTopColor: "transparent",
+    borderTopWidth: StyleSheet.hairlineWidth,
     borderRadius: 0,
     paddingTop: 8,
     paddingHorizontal: 0,
@@ -172,13 +177,12 @@ const styles = StyleSheet.create({
     justifyContent: "center",
   },
   addSubBtn: {
-    height: 76,
-    width: 76,
+    height: 56,
+    width: 56,
     alignItems: "center",
     justifyContent: "center",
-    borderRadius: 999,
-    backgroundColor: getNativeDefault("text"),
-    marginTop: -36,
+    borderRadius: 16,
+    marginTop: -20,
   },
   profileBtnContainer: {
     alignItems: "center",
@@ -186,14 +190,12 @@ const styles = StyleSheet.create({
     position: "relative",
   },
   notificationDot: {
-    width: 10,
-    height: 10,
-    borderRadius: 999,
-    backgroundColor: "red",
+    width: 8,
+    height: 8,
+    borderRadius: 4,
     position: "absolute",
     top: 2,
     right: -4,
     borderWidth: 2,
-    borderColor: getNativeDefault("background"),
   },
 });

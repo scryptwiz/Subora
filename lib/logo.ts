@@ -38,27 +38,6 @@ export function logoSources(opts: { iconSlug?: string; domain?: string }): { uri
     return sources
 }
 
-/** Deterministic background colour derived from a brand name (used for letter avatars). */
-export function avatarColor(name: string): string {
-    const palette = [
-        '#3B82F6', // blue
-        '#22C55E', // green
-        '#F97316', // orange
-        '#EAB308', // yellow
-        '#EC4899', // pink
-        '#8B5CF6', // violet
-        '#06B6D4', // cyan
-        '#EF4444', // red
-        '#14B8A6', // teal
-        '#A855F7', // purple
-    ]
-    let hash = 0
-    for (let i = 0; i < name.length; i++) {
-        hash = (hash * 31 + name.charCodeAt(i)) | 0
-    }
-    return palette[Math.abs(hash) % palette.length]
-}
-
 export function initials(name: string): string {
     const trimmed = name.trim()
     if (!trimmed) return '?'

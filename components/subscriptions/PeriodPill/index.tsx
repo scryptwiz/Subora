@@ -1,3 +1,4 @@
+import { useThemeColors } from "@/hooks/use-theme-colors";
 import { Feather } from "@expo/vector-icons";
 import { useRef, useState } from "react";
 import {
@@ -34,6 +35,7 @@ export function PeriodPill({
   options = ["month", "year", "all"],
   onChange,
 }: Props) {
+  const { colors, isDark } = useThemeColors();
   const [open, setOpen] = useState(false);
   const [anchor, setAnchor] = useState<Anchor | null>(null);
   const triggerRef = useRef<RNView>(null);
@@ -56,15 +58,35 @@ export function PeriodPill({
       <Pressable
         ref={triggerRef}
         onPress={openMenu}
-        className="flex-row items-center gap-1.5 rounded-full border border-[#27272A] bg-[#16161A] py-2 pl-3.5 pr-3"
-        style={({ pressed }) => (pressed ? { opacity: 0.85 } : undefined)}
+        style={({ pressed }) => [
+          {
+            flexDirection: "row",
+            alignItems: "center",
+            gap: 6,
+            borderRadius: 8,
+            borderWidth: 1,
+            borderColor: colors.separator,
+            backgroundColor: colors.secondaryBackground,
+            paddingVertical: 8,
+            paddingLeft: 12,
+            paddingRight: 10,
+            minHeight: 36,
+          },
+          pressed ? { opacity: 0.85 } : undefined,
+        ]}
         accessibilityRole="button"
         accessibilityLabel={`Period: ${LABELS[value]}`}
       >
-        <Text className="font-inter-medium text-sm text-white">
+        <Text
+          style={{
+            fontFamily: "Inter_500Medium",
+            fontSize: 12,
+            color: colors.text,
+          }}
+        >
           {LABELS[value]}
         </Text>
-        <Feather name="chevron-down" size={14} color="#A3A3A3" />
+        <Feather name="chevron-down" size={14} color={colors.mutedText} />
       </Pressable>
 
       <Modal
@@ -74,12 +96,17 @@ export function PeriodPill({
         statusBarTranslucent
         onRequestClose={() => setOpen(false)}
       >
-        <Pressable className="flex-1" onPress={() => setOpen(false)}>
+        <Pressable style={{ flex: 1 }} onPress={() => setOpen(false)}>
           {anchor ? (
             <View
-              className="absolute rounded-2xl border border-[#27272A] bg-[#1A1A1F] py-1"
               style={[
                 {
+                  position: "absolute",
+                  borderRadius: 12,
+                  borderWidth: 1,
+                  borderColor: colors.separator,
+                  backgroundColor: colors.secondaryBackground,
+                  paddingVertical: 4,
                   top: anchor.y + anchor.height + MENU_GAP,
                   right: Math.max(windowWidth - (anchor.x + anchor.width), 8),
                   width: MENU_WIDTH,
@@ -87,11 +114,11 @@ export function PeriodPill({
                 Platform.select({
                   ios: {
                     shadowColor: "#000",
-                    shadowOpacity: 0.45,
+                    shadowOpacity: isDark ? 0.28 : 0.08,
                     shadowRadius: 16,
                     shadowOffset: { width: 0, height: 8 },
                   },
-                  android: { elevation: 12 },
+                  android: { elevation: 8 },
                 }),
               ]}
             >
@@ -101,20 +128,28 @@ export function PeriodPill({
                   <Pressable
                     key={opt}
                     onPress={() => handleSelect(opt)}
-                    className="flex-row items-center justify-between px-4 py-2.5"
-                    style={({ pressed }) =>
-                      pressed ? { opacity: 0.8 } : undefined
-                    }
+                    style={({ pressed }) => [
+                      {
+                        flexDirection: "row",
+                        alignItems: "center",
+                        justifyContent: "space-between",
+                        paddingHorizontal: 16,
+                        paddingVertical: 10,
+                      },
+                      pressed ? { opacity: 0.8 } : undefined,
+                    ]}
                   >
                     <Text
-                      className={`font-inter-medium text-sm ${
-                        active ? "text-white" : "text-neutral-400"
-                      }`}
+                      style={{
+                        fontFamily: "Inter_500Medium",
+                        fontSize: 12,
+                        color: active ? colors.text : colors.secondaryText,
+                      }}
                     >
                       {LABELS[opt]}
                     </Text>
                     {active ? (
-                      <Feather name="check" size={14} color="#FFFFFF" />
+                      <Feather name="check" size={14} color={colors.text} />
                     ) : null}
                   </Pressable>
                 );

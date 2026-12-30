@@ -1,5 +1,5 @@
-import { avatarColor, initials, logoSources } from "@/lib/logo";
-import { getNativeDefault } from "@/theme/colors";
+import { useThemeColors } from "@/hooks/use-theme-colors";
+import { initials, logoSources } from "@/lib/logo";
 import { FontFamilies } from "@/theme/typography";
 import { Image, type ImageSource } from "expo-image";
 import { useMemo, useState } from "react";
@@ -31,6 +31,7 @@ export function SubscriptionLogo({
   size = 44,
   bleed = false,
 }: SubscriptionLogoProps) {
+  const { colors } = useThemeColors();
   const sources = useMemo<ImageSource[]>(
     () => logoSources({ iconSlug, domain }),
     [iconSlug, domain],
@@ -39,8 +40,8 @@ export function SubscriptionLogo({
 
   const radius = Math.round(size * 0.28);
   const bg = bleed
-    ? (tint ?? avatarColor(name))
-    : getNativeDefault("tertiaryBackground");
+    ? (tint ?? colors.tertiaryBackground)
+    : colors.tertiaryBackground;
   const showFallback = failed || sources.length === 0;
 
   if (emoji) {
@@ -84,10 +85,15 @@ export function SubscriptionLogo({
         <View
           style={[
             styles.logoBg,
-            { backgroundColor: tint ?? avatarColor(name) },
+            { backgroundColor: tint ?? colors.tertiaryBackground },
           ]}
         >
-          <Text style={[styles.textLogo, { fontSize: Math.round(size * 0.4) }]}>
+          <Text
+            style={[
+              styles.textLogo,
+              { fontSize: Math.round(size * 0.4), color: colors.text },
+            ]}
+          >
             {initials(name)}
           </Text>
         </View>
@@ -118,7 +124,6 @@ const styles = StyleSheet.create({
     justifyContent: "center",
   },
   textLogo: {
-    fontFamily: FontFamilies.bold,
-    color: getNativeDefault("text"),
+    fontFamily: FontFamilies.medium,
   },
 });

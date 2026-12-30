@@ -7,12 +7,13 @@ import { SwipeableSubscriptionRow } from "@/components/subscriptions/swipeable-s
 import { usePreferences } from "@/contexts/preferences-context";
 import { useSubscriptions } from "@/contexts/subscriptions-context";
 import { useConvertedSpendTotals } from "@/hooks/use-converted-totals";
+import { useThemeColors } from "@/hooks/use-theme-colors";
+import { useToggleSubscriptionActive } from "@/hooks/use-toggle-subscription-active";
 import {
   servicesSpendHeadline,
   type ServicesSpendPeriod,
 } from "@/lib/services-spend-headline";
-import { Subscription } from "@/lib/subscriptions";
-import { getNativeDefault } from "@/theme/colors";
+import { compareActiveThenRenewal, Subscription } from "@/lib/subscriptions";
 import { Typography } from "@/theme/typography";
 import { Feather } from "@expo/vector-icons";
 import { useRouter } from "expo-router";
@@ -42,20 +43,19 @@ export const FILTERS: FilterOption[] = [
 export default function SubscriptionsScreen() {
   const insets = useSafeAreaInsets();
   const router = useRouter();
-
+  const { colors } = useThemeColors();
   const {
     subscriptions: subs,
     loading,
     error,
-    setSubscriptionActive,
     deleteSubscription,
   } = useSubscriptions();
+  const toggleActive = useToggleSubscriptionActive();
   const { loading: prefsLoading, displayCurrency } = usePreferences();
   const converted = useConvertedSpendTotals();
   const [query, setQuery] = useState("");
   const [filter, setFilter] = useState<Filter>("all");
   const [spendPeriod, setSpendPeriod] = useState<ServicesSpendPeriod>("all");
-
   const initializing = loading || prefsLoading || !converted.fxAttempted;
 
   const spendHeadline = useMemo(
@@ -72,7 +72,7 @@ export default function SubscriptionsScreen() {
 
   const filtered = useMemo(() => {
     const q = query.trim().toLowerCase();
-    return subs.filter((s) => {
+    const matches = subs.filter((s) => {
       if (spendPeriod !== "all" && s.billingCycle !== spendPeriod) return false;
       if (filter === "active" && !s.active) return false;
       if (filter === "paused" && s.active) return false;
@@ -85,6 +85,7 @@ export default function SubscriptionsScreen() {
       }
       return true;
     });
+    return matches.sort(compareActiveThenRenewal);
   }, [subs, spendPeriod, filter, query]);
 
   const emptyReason = useMemo(() => {
@@ -99,22 +100,12 @@ export default function SubscriptionsScreen() {
     return "status" as const;
   }, [filtered.length, query, subs, spendPeriod]);
 
-  const handleToggle = async (id: string, next: boolean) => {
-    try {
-      await setSubscriptionActive(id, next);
-    } catch {}
-  };
-
   const handleDelete = (sub: Subscription, cancel: () => void) => {
     Alert.alert(
       `Delete ${sub.name}?`,
       "This will remove the subscription from your tracker. This cannot be undone.",
       [
-        {
-          text: "Cancel",
-          style: "cancel",
-          onPress: cancel,
-        },
+        { text: "Cancel", style: "cancel", onPress: cancel },
         {
           text: "Delete",
           style: "destructive",
@@ -122,9 +113,10 @@ export default function SubscriptionsScreen() {
             try {
               await deleteSubscription(sub.id);
             } catch (e) {
-              const message =
-                e instanceof Error ? e.message : "Could not delete.";
-              Alert.alert("Delete failed", message);
+              Alert.alert(
+                "Delete failed",
+                e instanceof Error ? e.message : "Could not delete.",
+              );
               cancel();
             }
           },
@@ -134,79 +126,62 @@ export default function SubscriptionsScreen() {
     );
   };
 
-  const handleEdit = (sub: Subscription) => {
-    router.push({
-      pathname: "/(home)/add-subscription",
-      params: { id: sub.id },
-    });
-  };
-
-  if (initializing) {
-    return <SubscriptionsSkeleton />;
-  }
+  if (initializing) return <SubscriptionsSkeleton />;
 
   return (
-    <View style={styles.container}>
+    <View style={[styles.container, { backgroundColor: colors.background }]}>
       <View style={[styles.header, { paddingTop: insets.top + 16 }]}>
-        {/* header row */}
         <View style={styles.headerRow}>
-          {/* Amount */}
           <View style={{ flex: 1 }}>
-            <Text style={styles.headerLabel}>Services</Text>
-            <Text style={styles.headerAmount}>
+            <Text style={[styles.headerLabel, { color: colors.secondaryText }]}>
+              Services
+            </Text>
+            <Text style={[styles.headerAmount, { color: colors.text }]}>
               {spendHeadline.amount}
-              <Text style={styles.headerAmountSuffix}>
+              <Text style={[styles.headerAmountSuffix, { color: colors.secondaryText }]}>
                 {" "}
                 {spendHeadline.suffix}
               </Text>
             </Text>
           </View>
-
-          {/* Add sub button */}
           <AddSubscriptionBtn />
         </View>
 
-        <View style={styles.searchBar}>
-          <Feather
-            name="search"
-            size={18}
-            color={getNativeDefault("secondaryText")}
-          />
+        <View
+          style={[
+            styles.searchBar,
+            {
+              borderColor: colors.separator,
+              backgroundColor: colors.secondaryBackground,
+            },
+          ]}
+        >
+          <Feather name="search" size={18} color={colors.secondaryText} />
           <TextInput
             value={query}
             onChangeText={setQuery}
-            placeholder="Search service..."
-            placeholderTextColor={getNativeDefault("secondaryText")}
-            style={styles.searchInput}
+            placeholder="Search"
+            placeholderTextColor={colors.mutedText}
+            style={[styles.searchInput, { color: colors.text }]}
             autoCapitalize="none"
             autoCorrect={false}
           />
           {query.length > 0 && (
             <Pressable hitSlop={8} onPress={() => setQuery("")}>
-              <Feather
-                name="x"
-                size={18}
-                color={getNativeDefault("secondaryText")}
-              />
+              <Feather name="x" size={18} color={colors.secondaryText} />
             </Pressable>
           )}
         </View>
 
         <View style={styles.filterContainer}>
           <View style={styles.filterRow}>
-            <FilterPill
-              active={filter}
-              options={FILTERS}
-              onFilter={setFilter}
-            />
+            <FilterPill active={filter} options={FILTERS} onFilter={setFilter} />
           </View>
-          <View style={{ flexShrink: 0 }}>
-            <PeriodPill
-              value={spendPeriod}
-              onChange={setSpendPeriod}
-              options={["month", "year", "all"]}
-            />
-          </View>
+          <PeriodPill
+            value={spendPeriod}
+            onChange={setSpendPeriod}
+            options={["month", "year", "all"]}
+          />
         </View>
       </View>
 
@@ -216,11 +191,24 @@ export default function SubscriptionsScreen() {
           paddingHorizontal: 20,
           paddingTop: 12,
           paddingBottom: 40,
-          gap: 10,
+          gap: 8,
         }}
         showsVerticalScrollIndicator={false}
       >
-        {error ? <Text style={styles.error}>{error}</Text> : null}
+        {error ? (
+          <Text
+            style={[
+              styles.error,
+              {
+                borderColor: colors.danger,
+                backgroundColor: colors.dangerMuted,
+                color: colors.danger,
+              },
+            ]}
+          >
+            {error}
+          </Text>
+        ) : null}
 
         {filtered.length === 0 ? (
           <EmptySubsState
@@ -233,8 +221,13 @@ export default function SubscriptionsScreen() {
             <SwipeableSubscriptionRow
               key={sub.id}
               subscription={sub}
-              onPress={() => handleEdit(sub)}
-              onToggleActive={(next) => void handleToggle(sub.id, next)}
+              onPress={() =>
+                router.push({
+                  pathname: "/(home)/add-subscription",
+                  params: { id: sub.id },
+                })
+              }
+              onToggleActive={() => toggleActive(sub)}
               onDelete={(cancel) => handleDelete(sub, cancel)}
             />
           ))
@@ -245,57 +238,34 @@ export default function SubscriptionsScreen() {
 }
 
 const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-    backgroundColor: getNativeDefault("background"),
-  },
-  header: {
-    paddingHorizontal: 20,
-    paddingBottom: 8,
-  },
+  container: { flex: 1 },
+  header: { paddingHorizontal: 20, paddingBottom: 8 },
   headerRow: {
     flexDirection: "row",
     alignItems: "flex-start",
     justifyContent: "space-between",
     gap: 12,
   },
-  headerLabel: {
-    ...Typography.caption,
-    color: getNativeDefault("secondaryText"),
-  },
-  headerAmount: {
-    ...Typography.titleBold,
-    color: getNativeDefault("text"),
-  },
-  headerAmountSuffix: {
-    ...Typography.small,
-    color: getNativeDefault("secondaryText"),
-  },
+  headerLabel: { ...Typography.caption },
+  headerAmount: { ...Typography.titleBold, fontVariant: ["tabular-nums"] },
+  headerAmountSuffix: { ...Typography.small },
   searchBar: {
     marginTop: 20,
     flexDirection: "row",
     alignItems: "center",
     gap: 12,
-    borderRadius: 16,
+    borderRadius: 12,
+    borderWidth: StyleSheet.hairlineWidth,
     paddingHorizontal: 16,
     paddingVertical: 12,
-    borderColor: getNativeDefault("separator"),
-    backgroundColor: getNativeDefault("secondaryBackground"),
   },
-  searchInput: {
-    flex: 1,
-    ...Typography.input,
-    color: getNativeDefault("text"),
-  },
+  searchInput: { flex: 1, ...Typography.input },
   error: {
-    borderRadius: 16,
-    borderColor: "rgba(239, 68, 68, 0.4)",
-    backgroundColor: "rgba(239, 68, 68, 0.1)",
-    borderWidth: 1,
+    borderRadius: 12,
+    borderWidth: StyleSheet.hairlineWidth,
     paddingHorizontal: 16,
     paddingVertical: 12,
     ...Typography.small,
-    color: "rgba(252, 165, 165, 1)",
   },
   filterContainer: {
     marginTop: 16,

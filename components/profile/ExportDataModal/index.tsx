@@ -1,9 +1,9 @@
 import { usePreferences } from "@/contexts/preferences-context";
 import { useSubscriptions } from "@/contexts/subscriptions-context";
 import { useConvertedSpendTotals } from "@/hooks/use-converted-totals";
+import { useThemeColors } from "@/hooks/use-theme-colors";
 import { shareCsvContents } from "@/lib/share-csv";
 import { buildSubscriptionsExportCsv } from "@/lib/subscriptions-export-csv";
-import { getNativeDefault } from "@/theme/colors";
 import { Typography } from "@/theme/typography";
 import { Feather } from "@expo/vector-icons";
 import { useState } from "react";
@@ -28,6 +28,7 @@ type Props = {
 export function ExportDataModal({ visible, onClose }: Props) {
   const insets = useSafeAreaInsets();
   const { height } = useWindowDimensions();
+  const { colors } = useThemeColors();
   const { subscriptions, configured } = useSubscriptions();
   const { displayCurrency } = usePreferences();
   const converted = useConvertedSpendTotals();
@@ -70,7 +71,7 @@ export function ExportDataModal({ visible, onClose }: Props) {
       <Pressable
         accessibilityRole="button"
         accessibilityLabel="Dismiss"
-        style={styles.overlay}
+        style={[styles.overlay, { backgroundColor: colors.overlay }]}
         onPress={onClose}
       >
         <Pressable
@@ -79,21 +80,30 @@ export function ExportDataModal({ visible, onClose }: Props) {
             {
               paddingBottom: insets.bottom + 16,
               maxHeight: height * 0.72,
+              borderColor: colors.separator,
+              backgroundColor: colors.secondaryBackground,
             },
           ]}
           onPress={(e) => e.stopPropagation()}
         >
-          <View style={styles.header}>
-            <Text style={styles.headerTitle}>Export data</Text>
+          <View
+            style={[styles.header, { borderBottomColor: colors.separator }]}
+          >
+            <Text style={[styles.headerTitle, { color: colors.text }]}>
+              Export data
+            </Text>
             <Pressable
               accessibilityRole="button"
               accessibilityLabel="Close"
               hitSlop={12}
               onPress={onClose}
               disabled={exporting}
-              style={styles.closeButton}
+              style={[
+                styles.closeButton,
+                { backgroundColor: colors.tertiaryBackground },
+              ]}
             >
-              <Feather name="x" size={18} color={getNativeDefault("text")} />
+              <Feather name="x" size={18} color={colors.text} />
             </Pressable>
           </View>
 
@@ -106,14 +116,28 @@ export function ExportDataModal({ visible, onClose }: Props) {
               gap: 16,
             }}
           >
-            <Text style={styles.descriptionText}>
+            <Text
+              style={[styles.descriptionText, { color: colors.secondaryText }]}
+            >
               Download a CSV snapshot of your subscriptions plus a budget
               overview (active vs inactive, monthly and yearly estimates in your
               display currency when rates are available).
             </Text>
-            <View style={styles.infoBox}>
-              <Text style={styles.infoBoxTitle}>Included in the file</Text>
-              <Text style={styles.infoBoxText}>
+            <View
+              style={[
+                styles.infoBox,
+                {
+                  borderColor: colors.separator,
+                  backgroundColor: colors.background,
+                },
+              ]}
+            >
+              <Text style={[styles.infoBoxTitle, { color: colors.text }]}>
+                Included in the file
+              </Text>
+              <Text
+                style={[styles.infoBoxText, { color: colors.secondaryText }]}
+              >
                 • Budget summary rows for planning{"\n"}• One row per
                 subscription with price, cycle, renewal date, and status{"\n"}•
                 UTF-8 with BOM for Excel compatibility
@@ -124,18 +148,18 @@ export function ExportDataModal({ visible, onClose }: Props) {
               accessibilityLabel="Export CSV"
               disabled={exporting}
               onPress={() => void handleExport()}
-              style={[styles.button, exporting && { opacity: 0.6 }]}
+              style={[
+                styles.button,
+                { backgroundColor: colors.text },
+                exporting && { opacity: 0.6 },
+              ]}
             >
               {exporting ? (
-                <ActivityIndicator color={getNativeDefault("background")} />
+                <ActivityIndicator color={colors.background} />
               ) : (
-                <Feather
-                  name="download"
-                  size={20}
-                  color={getNativeDefault("background")}
-                />
+                <Feather name="download" size={20} color={colors.background} />
               )}
-              <Text style={styles.buttonText}>
+              <Text style={[styles.buttonText, { color: colors.background }]}>
                 {exporting ? "Preparing…" : "Export CSV"}
               </Text>
             </Pressable>
@@ -147,72 +171,44 @@ export function ExportDataModal({ visible, onClose }: Props) {
 }
 
 const styles = StyleSheet.create({
-  overlay: {
-    flex: 1,
-    justifyContent: "flex-end",
-    backgroundColor: "rgba(0, 0, 0, 0.6)",
-  },
+  overlay: { flex: 1, justifyContent: "flex-end" },
   modalContainer: {
-    borderTopLeftRadius: 24,
-    borderTopRightRadius: 24,
-    borderWidth: 1,
-    borderColor: getNativeDefault("separator"),
-    backgroundColor: getNativeDefault("secondaryBackground"),
+    borderTopLeftRadius: 16,
+    borderTopRightRadius: 16,
+    borderWidth: StyleSheet.hairlineWidth,
   },
   header: {
     flexDirection: "row",
     alignItems: "center",
     justifyContent: "space-between",
-    borderBottomWidth: 1,
-    borderBottomColor: getNativeDefault("separator"),
+    borderBottomWidth: StyleSheet.hairlineWidth,
     paddingHorizontal: 20,
     paddingVertical: 16,
   },
-  headerTitle: {
-    ...Typography.subheadingBold,
-    color: getNativeDefault("text"),
-  },
+  headerTitle: { ...Typography.subheadingMedium },
   closeButton: {
     height: 40,
     width: 40,
     alignItems: "center",
     justifyContent: "center",
-    borderRadius: 20,
-    backgroundColor: getNativeDefault("separator"),
+    borderRadius: 12,
   },
-  descriptionText: {
-    ...Typography.small,
-    color: getNativeDefault("secondaryText"),
-    lineHeight: 20,
-  },
+  descriptionText: { ...Typography.small, lineHeight: 20 },
   infoBox: {
     gap: 8,
     borderRadius: 16,
-    borderWidth: 1,
-    borderColor: getNativeDefault("separator"),
-    backgroundColor: getNativeDefault("background"),
+    borderWidth: StyleSheet.hairlineWidth,
     padding: 16,
   },
-  infoBoxTitle: {
-    ...Typography.smallMedium,
-    color: getNativeDefault("text"),
-  },
-  infoBoxText: {
-    ...Typography.xs,
-    color: getNativeDefault("secondaryText"),
-    lineHeight: 20,
-  },
+  infoBoxTitle: { ...Typography.smallMedium },
+  infoBoxText: { ...Typography.xs, lineHeight: 20 },
   button: {
     flexDirection: "row",
     alignItems: "center",
     justifyContent: "center",
     gap: 8,
-    borderRadius: 16,
-    backgroundColor: getNativeDefault("text"),
+    borderRadius: 12,
     paddingVertical: 16,
   },
-  buttonText: {
-    ...Typography.bodyBold,
-    color: getNativeDefault("background"),
-  },
+  buttonText: { ...Typography.bodyMedium },
 });

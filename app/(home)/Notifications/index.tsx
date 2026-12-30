@@ -2,7 +2,7 @@ import { NotificationsPermissionBanner } from "@/components/notifications/notifi
 import { NotificationsPrefsSection } from "@/components/notifications/notifications-prefs-section";
 import { NotificationsPrefsSkeleton } from "@/components/skeletons/notifications-prefs-skeleton";
 import { usePreferences } from "@/contexts/preferences-context";
-import { getNativeDefault } from "@/theme/colors";
+import { useThemeColors } from "@/hooks/use-theme-colors";
 import { Typography } from "@/theme/typography";
 import { Feather } from "@expo/vector-icons";
 import { useRouter } from "expo-router";
@@ -20,6 +20,7 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 export default function NotificationsScreen() {
   const insets = useSafeAreaInsets();
   const router = useRouter();
+  const { colors } = useThemeColors();
   const {
     notificationsEnabled,
     reminderOffsets,
@@ -58,8 +59,15 @@ export default function NotificationsScreen() {
   );
 
   return (
-    <View style={[styles.container, { paddingTop: insets.top }]}>
-      <View style={styles.headerContainer}>
+    <View
+      style={[
+        styles.container,
+        { paddingTop: insets.top, backgroundColor: colors.background },
+      ]}
+    >
+      <View
+        style={[styles.headerContainer, { borderBottomColor: colors.hairline }]}
+      >
         <Pressable
           onPress={() => router.back()}
           accessibilityRole="button"
@@ -70,10 +78,12 @@ export default function NotificationsScreen() {
           <Feather
             name="arrow-left"
             size={22}
-            color={getNativeDefault("text")}
+            color={colors.text}
           />
         </Pressable>
-        <Text style={styles.headerText}>Notifications</Text>
+        <Text style={[styles.headerText, { color: colors.text }]}>
+          Notifications
+        </Text>
       </View>
 
       <ScrollView
@@ -81,10 +91,7 @@ export default function NotificationsScreen() {
         contentContainerStyle={{ paddingBottom: insets.bottom + 24, gap: 20 }}
         keyboardShouldPersistTaps="handled"
       >
-        <Text
-          style={styles.descriptionText}
-          className="font-inter text-sm leading-5 text-neutral-400"
-        >
+        <Text style={[styles.descriptionText, { color: colors.secondaryText }]}>
           Subora reminds you before your subscriptions renew based on the
           renewal dates you save. Reminders are sent once per day (UTC) using
           your default lead times below (up to three).
@@ -111,14 +118,12 @@ export default function NotificationsScreen() {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: getNativeDefault("background"),
   },
   headerContainer: {
     flexDirection: "row",
     alignItems: "center",
     gap: 8,
-    borderBottomWidth: 1,
-    borderBottomColor: getNativeDefault("secondaryBackground"),
+    borderBottomWidth: StyleSheet.hairlineWidth,
     paddingHorizontal: 8,
     paddingVertical: 8,
   },
@@ -130,10 +135,8 @@ const styles = StyleSheet.create({
   },
   headerText: {
     ...Typography.titleBold,
-    color: getNativeDefault("text"),
   },
   descriptionText: {
     ...Typography.small,
-    color: getNativeDefault("secondaryText"),
   },
 });

@@ -1,5 +1,5 @@
 import { NotificationsReminderOffsetsChips } from "@/components/notifications/notifications-reminder-offsets-chips";
-import { getNativeDefault } from "@/theme/colors";
+import { useThemeColors } from "@/hooks/use-theme-colors";
 import { Typography } from "@/theme/typography";
 import { Feather } from "@expo/vector-icons";
 import { StyleSheet, Switch, Text, View } from "react-native";
@@ -19,39 +19,54 @@ export function NotificationsPrefsSection({
   onToggleMaster,
   onChangeOffsets,
 }: Props) {
+  const { colors, isDark } = useThemeColors();
+
   return (
     <View style={styles.container}>
-      <Text style={styles.sectionHeader}>Reminders</Text>
-      <View style={styles.card}>
+      <Text style={[styles.sectionHeader, { color: colors.mutedText }]}>
+        Reminders
+      </Text>
+      <View
+        style={[
+          styles.card,
+          {
+            borderColor: colors.separator,
+            backgroundColor: colors.secondaryBackground,
+          },
+        ]}
+      >
         <View style={styles.row}>
           <View style={styles.textContainer}>
-            <Text style={styles.rowTitle}>Push and local alerts</Text>
-            <Text style={styles.rowDescription}>
-              We also send a server reminder when your device is online.
+            <Text style={[styles.rowTitle, { color: colors.text }]}>
+              Push and local alerts
+            </Text>
+            <Text style={[styles.rowDescription, { color: colors.secondaryText }]}>
+              We also send a server reminder when your device is online
             </Text>
           </View>
           <Switch
             value={notificationsEnabled}
             onValueChange={onToggleMaster}
             disabled={saving}
-            trackColor={{ false: "#27272A", true: "#3F3F46" }}
-            thumbColor={notificationsEnabled ? "#FAFAFA" : "#A1A1AA"}
+            trackColor={{
+              false: colors.tertiaryBackground,
+              true: colors.accent,
+            }}
+            thumbColor={isDark ? colors.text : "#ffffff"}
           />
         </View>
-        <View style={styles.divider} />
+        <View style={[styles.divider, { backgroundColor: colors.separator }]} />
         <View style={styles.detailsContainer}>
           <View style={styles.headerRow}>
             <View style={styles.subHeader}>
-              <Feather
-                name="clock"
-                size={16}
-                color={getNativeDefault("secondaryText")}
-              />
-              <Text style={styles.rowTitle}>Days before renewal</Text>
+              <Feather name="clock" size={16} color={colors.secondaryText} />
+              <Text style={[styles.rowTitle, { color: colors.text }]}>
+                Days before renewal
+              </Text>
             </View>
-            <Text style={styles.rowDescription}>
+            <Text style={[styles.rowDescription, { color: colors.secondaryText }]}>
               Default for subscriptions without their own reminder pattern. Pick
-              up to 3. Server matching uses UTC; local alerts use device time.
+              up to 3. Server matching uses UTC; local alerts use device time
             </Text>
           </View>
           <NotificationsReminderOffsetsChips
@@ -66,22 +81,15 @@ export function NotificationsPrefsSection({
 }
 
 const styles = StyleSheet.create({
-  container: {
-    gap: 12,
-  },
+  container: { gap: 12 },
   sectionHeader: {
     paddingHorizontal: 4,
     ...Typography.caption,
-    textTransform: "uppercase",
-    letterSpacing: 1.2,
-    color: getNativeDefault("secondaryText"),
   },
   card: {
     overflow: "hidden",
     borderRadius: 16,
-    borderWidth: 1,
-    borderColor: getNativeDefault("separator"),
-    backgroundColor: getNativeDefault("secondaryBackground"),
+    borderWidth: StyleSheet.hairlineWidth,
   },
   row: {
     flexDirection: "row",
@@ -91,22 +99,13 @@ const styles = StyleSheet.create({
     paddingHorizontal: 16,
     paddingVertical: 16,
   },
-  textContainer: {
-    flex: 1,
-  },
-  rowTitle: {
-    ...Typography.bodyMedium,
-    color: getNativeDefault("text"),
-  },
+  textContainer: { flex: 1 },
+  rowTitle: { ...Typography.bodyMedium },
   rowDescription: {
     marginTop: 2,
     ...Typography.caption,
-    color: getNativeDefault("secondaryText"),
   },
-  divider: {
-    height: StyleSheet.hairlineWidth,
-    backgroundColor: getNativeDefault("separator"),
-  },
+  divider: { height: StyleSheet.hairlineWidth },
   detailsContainer: {
     gap: 12,
     paddingHorizontal: 16,
@@ -117,11 +116,5 @@ const styles = StyleSheet.create({
     alignItems: "center",
     gap: 8,
   },
-  headerRow: {
-    gap: 8,
-  },
-  headerTextContainer: {
-    minWidth: 0,
-    flex: 1,
-  },
+  headerRow: { gap: 8 },
 });

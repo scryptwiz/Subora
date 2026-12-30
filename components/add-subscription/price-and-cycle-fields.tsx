@@ -4,14 +4,9 @@ import {
   formatCurrencySymbol,
   SUPPORTED_CURRENCIES,
 } from "@/constants/currencies";
+import { useThemeColors } from "@/hooks/use-theme-colors";
 import type { BillingCycle } from "@/lib/subscriptions";
-import { getNativeDefault } from "@/theme/colors";
-import {
-  FontFamilies,
-  FontSizes,
-  LineHeights,
-  Typography,
-} from "@/theme/typography";
+import { Typography } from "@/theme/typography";
 import { forwardRef } from "react";
 import {
   Pressable,
@@ -36,17 +31,23 @@ export const PriceAndCycleFields = forwardRef<TextInput, Props>(
     { price, onPriceChange, cycle, onCycleChange, currency, onCurrencyChange },
     ref,
   ) => {
+    const { colors } = useThemeColors();
     const symbol = formatCurrencySymbol(currency);
+    const field = {
+      borderColor: colors.separator,
+      backgroundColor: colors.secondaryBackground,
+    };
+
     return (
       <View style={styles.container}>
         <FieldLabel icon="dollar-sign" label="Price" />
         <View style={styles.priceRow}>
-          <View style={styles.currencySymbolContainer}>
+          <View style={[styles.currencySymbolContainer, field]}>
             <Text
               numberOfLines={1}
               adjustsFontSizeToFit
               minimumFontScale={0.65}
-              style={styles.currencySymbolText}
+              style={[styles.currencySymbolText, { color: colors.secondaryText }]}
             >
               {symbol}
             </Text>
@@ -56,13 +57,15 @@ export const PriceAndCycleFields = forwardRef<TextInput, Props>(
             value={price}
             onChangeText={onPriceChange}
             placeholder="0.00"
-            placeholderTextColor={getNativeDefault("secondaryText")}
+            placeholderTextColor={colors.mutedText}
             keyboardType="decimal-pad"
-            style={styles.priceInput}
+            style={[styles.priceInput, field, { color: colors.text }]}
           />
         </View>
 
-        <Text style={styles.sectionLabel}>Billing currency</Text>
+        <Text style={[styles.sectionLabel, { color: colors.secondaryText }]}>
+          Billing currency
+        </Text>
         <ScrollView
           horizontal
           showsHorizontalScrollIndicator={false}
@@ -75,12 +78,23 @@ export const PriceAndCycleFields = forwardRef<TextInput, Props>(
               <Pressable
                 key={opt.code}
                 onPress={() => onCurrencyChange(opt.code)}
-                style={active ? styles.pillActive : styles.pillInactive}
+                style={[
+                  styles.pill,
+                  {
+                    borderColor: active ? colors.text : colors.separator,
+                    backgroundColor: active
+                      ? colors.text
+                      : colors.secondaryBackground,
+                  },
+                ]}
               >
                 <Text
-                  style={
-                    active ? styles.pillTextActive : styles.pillTextInactive
-                  }
+                  style={[
+                    styles.pillText,
+                    {
+                      color: active ? colors.background : colors.secondaryText,
+                    },
+                  ]}
                 >
                   {opt.code}
                 </Text>
@@ -96,14 +110,23 @@ export const PriceAndCycleFields = forwardRef<TextInput, Props>(
               <Pressable
                 key={c.id}
                 onPress={() => onCycleChange(c.id)}
-                style={
-                  active ? styles.cyclePillActive : styles.cyclePillInactive
-                }
+                style={[
+                  styles.cyclePill,
+                  {
+                    borderColor: active ? colors.text : colors.separator,
+                    backgroundColor: active
+                      ? colors.text
+                      : colors.secondaryBackground,
+                  },
+                ]}
               >
                 <Text
-                  style={
-                    active ? styles.cycleTextActive : styles.cycleTextInactive
-                  }
+                  style={[
+                    styles.cycleText,
+                    {
+                      color: active ? colors.background : colors.secondaryText,
+                    },
+                  ]}
                 >
                   {c.label}
                 </Text>
@@ -119,9 +142,7 @@ export const PriceAndCycleFields = forwardRef<TextInput, Props>(
 PriceAndCycleFields.displayName = "PriceAndCycleFields";
 
 const styles = StyleSheet.create({
-  container: {
-    gap: 12,
-  },
+  container: { gap: 12 },
   priceRow: {
     flexDirection: "row",
     alignItems: "stretch",
@@ -132,90 +153,35 @@ const styles = StyleSheet.create({
     maxWidth: 72,
     alignItems: "center",
     justifyContent: "center",
-    borderRadius: 16,
-    borderWidth: 1,
-    borderColor: getNativeDefault("separator"),
-    backgroundColor: getNativeDefault("secondaryBackground"),
+    borderRadius: 12,
+    borderWidth: StyleSheet.hairlineWidth,
     paddingHorizontal: 4,
   },
-  currencySymbolText: {
-    ...Typography.bodyMedium,
-    color: getNativeDefault("secondaryText"),
-  },
+  currencySymbolText: { ...Typography.bodyMedium },
   priceInput: {
     flex: 1,
-    borderRadius: 16,
-    borderWidth: 1,
-    borderColor: getNativeDefault("separator"),
-    backgroundColor: getNativeDefault("secondaryBackground"),
+    borderRadius: 12,
+    borderWidth: StyleSheet.hairlineWidth,
     paddingHorizontal: 16,
     paddingVertical: 14,
-    color: getNativeDefault("text"),
     ...Typography.body,
   },
-  sectionLabel: {
-    ...Typography.caption,
-    color: getNativeDefault("secondaryText"),
-  },
-  scrollContainer: {
-    gap: 8,
-  },
-  pillActive: {
-    borderRadius: 16,
-    borderWidth: 1,
+  sectionLabel: { ...Typography.caption },
+  scrollContainer: { gap: 8 },
+  pill: {
+    borderRadius: 8,
+    borderWidth: StyleSheet.hairlineWidth,
     paddingHorizontal: 12,
     paddingVertical: 8,
-    borderColor: getNativeDefault("text"),
-    backgroundColor: getNativeDefault("text"),
   },
-  pillInactive: {
-    borderRadius: 16,
-    borderWidth: 1,
-    paddingHorizontal: 12,
-    paddingVertical: 8,
-    borderColor: getNativeDefault("separator"),
-    backgroundColor: getNativeDefault("secondaryBackground"),
-  },
-  pillTextActive: {
-    fontFamily: FontFamilies.medium,
-    fontSize: FontSizes.caption,
-    lineHeight: LineHeights.caption,
-    color: getNativeDefault("background"),
-  },
-  pillTextInactive: {
-    fontFamily: FontFamilies.medium,
-    fontSize: FontSizes.caption,
-    lineHeight: LineHeights.caption,
-    color: getNativeDefault("secondaryText"),
-  },
-  cycleRow: {
-    flexDirection: "row",
-    gap: 8,
-  },
-  cyclePillActive: {
+  pillText: { ...Typography.captionMedium },
+  cycleRow: { flexDirection: "row", gap: 8 },
+  cyclePill: {
     flex: 1,
     alignItems: "center",
-    borderRadius: 16,
-    borderWidth: 1,
+    borderRadius: 12,
+    borderWidth: StyleSheet.hairlineWidth,
     paddingVertical: 12,
-    borderColor: getNativeDefault("text"),
-    backgroundColor: getNativeDefault("text"),
   },
-  cyclePillInactive: {
-    flex: 1,
-    alignItems: "center",
-    borderRadius: 16,
-    borderWidth: 1,
-    paddingVertical: 12,
-    borderColor: getNativeDefault("separator"),
-    backgroundColor: getNativeDefault("secondaryBackground"),
-  },
-  cycleTextActive: {
-    ...Typography.smallMedium,
-    color: getNativeDefault("background"),
-  },
-  cycleTextInactive: {
-    ...Typography.smallMedium,
-    color: getNativeDefault("secondaryText"),
-  },
+  cycleText: { ...Typography.smallMedium },
 });

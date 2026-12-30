@@ -1,3 +1,4 @@
+import { useThemeColors } from "@/hooks/use-theme-colors";
 import { ClerkProvider } from "@clerk/expo";
 import { tokenCache } from "@clerk/expo/token-cache";
 import {
@@ -7,7 +8,7 @@ import {
   useFonts,
 } from "@expo-google-fonts/inter";
 import { DarkTheme, DefaultTheme, Slot, ThemeProvider } from "expo-router";
-import { useColorScheme } from "react-native";
+import { StatusBar } from "expo-status-bar";
 import { GestureHandlerRootView } from "react-native-gesture-handler";
 import { EdgeSwipeBack } from "../components/edge-swipe-back";
 import "../global.css";
@@ -25,18 +26,19 @@ export default function RootLayout() {
     Inter_700Bold,
   });
 
-  const colorScheme = useColorScheme();
+  const { isDark, colors } = useThemeColors();
 
   if (!fontsLoaded) {
     return null;
   }
 
   return (
-    <GestureHandlerRootView style={{ flex: 1 }}>
+    <GestureHandlerRootView
+      style={{ flex: 1, backgroundColor: colors.background }}
+    >
       <ClerkProvider publishableKey={publishableKey} tokenCache={tokenCache}>
-        <ThemeProvider
-          value={colorScheme === "dark" ? DarkTheme : DefaultTheme}
-        >
+        <ThemeProvider value={isDark ? DarkTheme : DefaultTheme}>
+          <StatusBar style={isDark ? "light" : "dark"} />
           <EdgeSwipeBack>
             <Slot />
           </EdgeSwipeBack>

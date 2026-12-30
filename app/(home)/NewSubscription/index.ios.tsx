@@ -1,5 +1,5 @@
+import { BrandPreviewCardIOS } from "@/components/add-subscription/brand-preview-card/ios-wrapper";
 import {
-  BrandPreviewCardIOS,
   BrandPreviewProvider,
   useBrandPreview,
 } from "@/components/add-subscription/brand-preview-card";
@@ -7,7 +7,7 @@ import {
   getCurrencyOption,
   SUPPORTED_CURRENCIES,
 } from "@/constants/currencies";
-import { getNativeDefault } from "@/theme/colors";
+import { useThemeColors } from "@/hooks/use-theme-colors";
 import {
   Button,
   DatePicker,
@@ -56,11 +56,10 @@ const REMINDER_OPTIONS = [
 const MAX_REMINDERS = 3;
 
 function NewSubscriptionForm() {
+  const { colors, scheme } = useThemeColors();
   const {
-    name,
     setName,
     setDomainInput,
-    price,
     setPrice,
     cycle,
     setCycle,
@@ -97,11 +96,11 @@ function NewSubscriptionForm() {
         </Stack.Toolbar.Button>
       </Stack.Toolbar>
 
-      <Host style={{ flex: 1 }}>
+      <Host colorScheme={scheme} style={{ flex: 1 }}>
         <Form
           modifiers={[
             scrollIndicators("hidden"),
-            background(getNativeDefault("background")),
+            background(colors.background),
           ]}
         >
           <Section>
@@ -161,7 +160,7 @@ function NewSubscriptionForm() {
 
           <Section title="Billing">
             <DatePicker
-              title="Renewal Date"
+              title="Renewal date"
               selection={renewalDate}
               displayedComponents={["date"]}
               onDateChange={setRenewalDate}
@@ -190,7 +189,7 @@ function NewSubscriptionForm() {
                   <Image
                     systemName="checkmark"
                     modifiers={[
-                      foregroundStyle("#0A84FF"),
+                      foregroundStyle(colors.accent),
                       hidden(!isSelected),
                     ]}
                   />

@@ -3,9 +3,10 @@ import { DeleteAccountModalIOS } from "@/components/profile/DeleteAcountModal.ts
 import { EditProfileModal } from "@/components/profile/EditProfileModal";
 import { ExportDataModal } from "@/components/profile/ExportDataModal";
 import ProfileImage from "@/components/profile/ProfileImage";
+import { SettingsLinkRow } from "@/components/profile/SettingsLinkRow.ios";
 import { useProfileActions } from "@/hooks/use-profile-actions";
+import { useThemeColors } from "@/hooks/use-theme-colors";
 import { profileDisplayName } from "@/lib/profile-display-name";
-import { getNativeDefault } from "@/theme/colors";
 import { useUser } from "@clerk/expo";
 import {
   Button,
@@ -39,6 +40,7 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 export default function ProfileScreenIOS() {
   const { user } = useUser();
   const insets = useSafeAreaInsets();
+  const { colors, scheme } = useThemeColors();
   const [exportDataOpen, setExportDataOpen] = useState(false);
   const [deleteOpen, setDeleteOpen] = useState(false);
   const [editProfileOpen, setEditProfileOpen] = useState(false);
@@ -54,20 +56,20 @@ export default function ProfileScreenIOS() {
         headerShown: true,
         headerLargeTitle: true,
         headerTransparent: isLiquidGlassAvailable(),
-        headerTitleStyle: { color: getNativeDefault("text") },
+        headerTitleStyle: { color: colors.text },
+        headerLargeTitleStyle: { color: colors.text },
         title: "Settings",
-        contentStyle: { backgroundColor: getNativeDefault("background") },
+        contentStyle: { backgroundColor: colors.background },
       }}
     >
-      <Host style={{ flex: 1 }}>
+      <Host colorScheme={scheme} style={{ flex: 1 }}>
         <Form
           modifiers={[
             scrollIndicators("hidden"),
             padding({ bottom: isLiquidGlassAvailable() ? 0 : insets.bottom }),
-            background(getNativeDefault("background")),
+            background(colors.background),
           ]}
         >
-          {/* Profile Card Section */}
           <Section>
             <Button
               onPress={() => setEditProfileOpen(true)}
@@ -83,14 +85,15 @@ export default function ProfileScreenIOS() {
                   <ProfileImage />
                 </HStack>
                 <VStack alignment="leading" spacing={2}>
-                  <Text modifiers={[font({ size: 22, weight: "bold" })]}>
-                    {displayName}
-                  </Text>
                   <Text
                     modifiers={[
-                      foregroundStyle(getNativeDefault("secondaryText")),
+                      font({ size: 22, weight: "medium" }),
+                      foregroundStyle(colors.text),
                     ]}
                   >
+                    {displayName}
+                  </Text>
+                  <Text modifiers={[foregroundStyle(colors.secondaryText)]}>
                     {email}
                   </Text>
                 </VStack>
@@ -99,177 +102,55 @@ export default function ProfileScreenIOS() {
                   systemName="chevron.right"
                   size={16}
                   modifiers={[
-                    foregroundStyle(getNativeDefault("secondaryText")),
+                    foregroundStyle(colors.secondaryText),
                     imageScale("small"),
                   ]}
                 />
               </HStack>
             </Button>
 
-            {/* Currency */}
             <CurrencyPicker />
           </Section>
 
-          {/* Preferences Section */}
           <Section>
-            <Button
+            <SettingsLinkRow
+              systemName="bell"
+              title="Reminders"
               onPress={() => router.push("/(home)/Notifications")}
-              modifiers={[buttonStyle("plain")]}
-            >
-              <HStack spacing={12}>
-                <SwiftUIImage
-                  systemName="bell.badge.fill"
-                  size={28}
-                  modifiers={[
-                    foregroundStyle(getNativeDefault("secondaryText")),
-                    imageScale("small"),
-                  ]}
-                />
-                <Text>Reminders</Text>
-                <Spacer />
-                <SwiftUIImage
-                  systemName="chevron.right"
-                  size={16}
-                  modifiers={[
-                    foregroundStyle(getNativeDefault("secondaryText")),
-                    imageScale("small"),
-                  ]}
-                />
-              </HStack>
-            </Button>
-
-            <Button
+            />
+            <SettingsLinkRow
+              systemName="square.and.arrow.down"
+              title="Export data"
               onPress={() => setExportDataOpen(true)}
-              modifiers={[buttonStyle("plain")]}
-            >
-              <HStack spacing={12}>
-                <SwiftUIImage
-                  systemName="arrow.down.doc.fill"
-                  size={28}
-                  modifiers={[
-                    foregroundStyle(getNativeDefault("secondaryText")),
-                    imageScale("small"),
-                  ]}
-                />
-                <Text>Export data</Text>
-                <Spacer />
-                <SwiftUIImage
-                  systemName="chevron.right"
-                  size={16}
-                  modifiers={[
-                    foregroundStyle(getNativeDefault("secondaryText")),
-                    imageScale("small"),
-                  ]}
-                />
-              </HStack>
-            </Button>
+            />
           </Section>
 
-          {/* Support Section */}
           <Section>
-            <Button onPress={() => {}} modifiers={[buttonStyle("plain")]}>
-              <HStack spacing={12}>
-                <SwiftUIImage
-                  systemName="questionmark.circle.fill"
-                  size={28}
-                  modifiers={[
-                    foregroundStyle(getNativeDefault("secondaryText")),
-                    imageScale("small"),
-                  ]}
-                />
-                <Text>Help center</Text>
-                <Spacer />
-                <SwiftUIImage
-                  systemName="chevron.right"
-                  size={16}
-                  modifiers={[
-                    foregroundStyle(getNativeDefault("secondaryText")),
-                    imageScale("small"),
-                  ]}
-                />
-              </HStack>
-            </Button>
-
-            <Button onPress={() => {}} modifiers={[buttonStyle("plain")]}>
-              <HStack spacing={12}>
-                <SwiftUIImage
-                  systemName="shield.lefthalf.filled"
-                  size={28}
-                  modifiers={[
-                    foregroundStyle(getNativeDefault("secondaryText")),
-                    imageScale("small"),
-                  ]}
-                />
-                <Text>Privacy policy</Text>
-                <Spacer />
-                <SwiftUIImage
-                  systemName="chevron.right"
-                  size={16}
-                  modifiers={[
-                    foregroundStyle(getNativeDefault("secondaryText")),
-                    imageScale("small"),
-                  ]}
-                />
-              </HStack>
-            </Button>
-
-            <Button onPress={() => {}} modifiers={[buttonStyle("plain")]}>
-              <HStack spacing={12}>
-                <SwiftUIImage
-                  systemName="doc.text.fill"
-                  size={28}
-                  modifiers={[
-                    foregroundStyle(getNativeDefault("secondaryText")),
-                    imageScale("small"),
-                  ]}
-                />
-                <Text>Terms of service</Text>
-                <Spacer />
-                <SwiftUIImage
-                  systemName="chevron.right"
-                  size={16}
-                  modifiers={[
-                    foregroundStyle(getNativeDefault("secondaryText")),
-                    imageScale("small"),
-                  ]}
-                />
-              </HStack>
-            </Button>
+            <SettingsLinkRow systemName="questionmark.circle" title="Help center" />
+            <SettingsLinkRow systemName="shield" title="Privacy policy" />
+            <SettingsLinkRow systemName="doc.text" title="Terms of service" />
           </Section>
 
-          {/* Action Section */}
           <Section>
-            <Button onPress={confirmSignOut} modifiers={[buttonStyle("plain")]}>
-              <HStack spacing={12}>
-                <SwiftUIImage
-                  systemName="arrow.right.to.line.compact"
-                  size={28}
-                  modifiers={[foregroundStyle("#EF4444"), imageScale("small")]}
-                />
-                <Text modifiers={[foregroundStyle("#EF4444")]}>Sign out</Text>
-              </HStack>
-            </Button>
+            <SettingsLinkRow
+              systemName="rectangle.portrait.and.arrow.right"
+              title="Sign out"
+              onPress={confirmSignOut}
+              danger
+              showChevron={false}
+            />
           </Section>
 
-          <Section title="Danger Zone">
-            <Button
+          <Section title="Danger zone">
+            <SettingsLinkRow
+              systemName="trash"
+              title="Delete account"
               onPress={() => setDeleteOpen(true)}
-              modifiers={[buttonStyle("plain")]}
-            >
-              <HStack spacing={12}>
-                <SwiftUIImage
-                  systemName="trash.fill"
-                  size={28}
-                  modifiers={[foregroundStyle("#EF4444"), imageScale("small")]}
-                />
-                <Text modifiers={[foregroundStyle("#EF4444")]}>
-                  Delete account
-                </Text>
-              </HStack>
-            </Button>
+              danger
+              showChevron={false}
+            />
           </Section>
 
-          {/* Footer Version Section */}
           <Section
             modifiers={[
               listRowBackground("clear"),
@@ -279,7 +160,10 @@ export default function ProfileScreenIOS() {
             <HStack>
               <Spacer />
               <Text
-                modifiers={[font({ size: 12 }), foregroundStyle("#52525B")]}
+                modifiers={[
+                  font({ size: 12 }),
+                  foregroundStyle(colors.mutedText),
+                ]}
               >
                 Subora · v{Constants.expoConfig?.version ?? "1.0.2"}
               </Text>

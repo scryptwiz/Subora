@@ -1,0 +1,65 @@
+import { Typography } from "@/theme/typography";
+import { StyleSheet } from "react-native";
+
+export const dashboardStyles = StyleSheet.create({
+  container: { flex: 1 },
+  scrollView: { flex: 1 },
+  headerRow: {
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "space-between",
+    gap: 12,
+  },
+  headerTextContainer: { minWidth: 0, flex: 1 },
+  todayLabel: { ...Typography.caption },
+  titleText: { marginTop: 4, ...Typography.titleBold },
+  errorText: {
+    borderRadius: 12,
+    borderWidth: StyleSheet.hairlineWidth,
+    paddingHorizontal: 16,
+    paddingVertical: 12,
+    ...Typography.caption,
+  },
+  mainCard: {
+    borderRadius: 16,
+    borderWidth: StyleSheet.hairlineWidth,
+    padding: 20,
+  },
+  cardLabel: { ...Typography.caption },
+  cardSpendRow: {
+    marginTop: 8,
+    flexDirection: "row",
+    alignItems: "baseline",
+    gap: 4,
+  },
+  cardSpendText: { ...Typography.h1Bold },
+  cardSpendPeriod: { ...Typography.subheadingMedium },
+  statsRow: { flexDirection: "row", gap: 12 },
+  sectionContainer: { gap: 12 },
+  sectionHeader: {
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "space-between",
+  },
+  sectionTitle: { ...Typography.subheadingMedium },
+  showAllText: { ...Typography.smallMedium },
+  upcomingList: { gap: 8 },
+  emptyText: {
+    borderRadius: 16,
+    borderWidth: StyleSheet.hairlineWidth,
+    paddingHorizontal: 16,
+    paddingVertical: 24,
+    textAlign: "center",
+    ...Typography.caption,
+  },
+  addButton: {
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "center",
+    gap: 8,
+    borderRadius: 12,
+    borderWidth: StyleSheet.hairlineWidth,
+    paddingVertical: 16,
+  },
+  addButtonText: { ...Typography.smallMedium },
+});

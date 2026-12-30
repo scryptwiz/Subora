@@ -1,6 +1,7 @@
+import { useThemeColors } from "@/hooks/use-theme-colors";
 import type { ImportFilter } from "@/types/pdf-import";
 import React from "react";
-import { Pressable, Text, View } from "react-native";
+import { Pressable, StyleSheet, Text, View } from "react-native";
 
 const FILTERS: { id: ImportFilter; label: string }[] = [
   { id: "suggested", label: "Suggested" },
@@ -17,18 +18,31 @@ export function ImportPdfFilterChips({
   value,
   onChange,
 }: ImportPdfFilterChipsProps) {
+  const { colors } = useThemeColors();
+
   return (
-    <View className="flex-row flex-wrap gap-2">
+    <View style={styles.row}>
       {FILTERS.map((f) => {
         const active = value === f.id;
         return (
           <Pressable
             key={f.id}
             onPress={() => onChange(f.id)}
-            className={`rounded-full px-3 py-1.5 ${active ? "bg-white" : "bg-[#27272A]"}`}
+            style={[
+              styles.chip,
+              {
+                borderColor: active ? colors.text : colors.separator,
+                backgroundColor: active
+                  ? colors.text
+                  : colors.secondaryBackground,
+              },
+            ]}
           >
             <Text
-              className={`font-inter text-xs font-medium ${active ? "text-black" : "text-[#A1A1AA]"}`}
+              style={[
+                styles.label,
+                { color: active ? colors.background : colors.secondaryText },
+              ]}
             >
               {f.label}
             </Text>
@@ -38,3 +52,24 @@ export function ImportPdfFilterChips({
     </View>
   );
 }
+
+const styles = StyleSheet.create({
+  row: {
+    flexDirection: "row",
+    flexWrap: "wrap",
+    gap: 8,
+  },
+  chip: {
+    borderRadius: 8,
+    borderWidth: StyleSheet.hairlineWidth,
+    paddingHorizontal: 12,
+    paddingVertical: 8,
+    minHeight: 36,
+    justifyContent: "center",
+  },
+  label: {
+    fontFamily: "Inter_500Medium",
+    fontSize: 12,
+    lineHeight: 16,
+  },
+});

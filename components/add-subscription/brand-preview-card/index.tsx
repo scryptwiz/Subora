@@ -5,4 +5,3 @@ export {
 } from "./context";
 
 export { BrandPreviewCard } from "./card";
-export { BrandPreviewCardIOS } from "./ios-wrapper";

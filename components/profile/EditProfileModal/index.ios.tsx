@@ -1,9 +1,10 @@
+import { EditProfileField } from "@/components/profile/EditProfileModal/EditProfileField.ios";
+import { useThemeColors } from "@/hooks/use-theme-colors";
 import {
   mergePreferredUsernameIntoUnsafeMetadata,
   preferredUsernameFromUnsafeMetadata,
   profileDisplayName,
 } from "@/lib/profile-display-name";
-import { getNativeDefault } from "@/theme/colors";
 import { isClerkAPIResponseError, useUser } from "@clerk/expo";
 import {
   BottomSheet,
@@ -13,19 +14,17 @@ import {
   ProgressView,
   Spacer,
   Text,
-  TextField,
   VStack,
-  ZStack,
   useNativeState,
 } from "@expo/ui/swift-ui";
 import {
-  background,
   buttonStyle,
   cornerRadius,
   font,
   foregroundStyle,
   frame,
   padding,
+  preferredColorScheme,
   presentationDetents,
   presentationDragIndicator,
 } from "@expo/ui/swift-ui/modifiers";
@@ -46,6 +45,7 @@ type Props = {
 };
 
 export function EditProfileModal({ visible, onClose }: Props) {
+  const { colors, scheme } = useThemeColors();
   const { user, isLoaded } = useUser();
   const usernameState = useNativeState("");
   const firstNameState = useNativeState("");
@@ -175,6 +175,7 @@ export function EditProfileModal({ visible, onClose }: Props) {
           padding({ top: 24, bottom: 20, horizontal: 24 }),
           presentationDragIndicator("visible"),
           presentationDetents(["large", "medium"]),
+          preferredColorScheme(scheme),
         ]}
       >
         <VStack spacing={20} alignment="leading">
@@ -182,8 +183,8 @@ export function EditProfileModal({ visible, onClose }: Props) {
             <Spacer />
             <Text
               modifiers={[
-                font({ size: 20, weight: "bold" }),
-                foregroundStyle(getNativeDefault("text")),
+                font({ size: 20, weight: "medium" }),
+                foregroundStyle(colors.text),
               ]}
             >
               Edit profile
@@ -191,103 +192,31 @@ export function EditProfileModal({ visible, onClose }: Props) {
             <Spacer />
           </HStack>
 
-          {/* Username Field */}
-          <VStack spacing={8} alignment="leading">
-            <Text
-              modifiers={[
-                font({ size: 12 }),
-                foregroundStyle(getNativeDefault("secondaryText")),
-              ]}
-            >
-              USERNAME
-            </Text>
-            <ZStack
-              modifiers={[
-                background(getNativeDefault("secondaryBackground")),
-                cornerRadius(16),
-              ]}
-            >
-              <TextField
-                placeholder="Username"
-                text={usernameState}
-                onTextChange={(val) => {
-                  usernameState.value = val;
-                }}
-                // editable={!saving}
-                modifiers={[
-                  font({ size: 16 }),
-                  foregroundStyle(getNativeDefault("text")),
-                  padding({ horizontal: 14, vertical: 12 }),
-                ]}
-              />
-            </ZStack>
-          </VStack>
+          <EditProfileField
+            label="Username"
+            placeholder="Username"
+            text={usernameState}
+            onTextChange={(val) => {
+              usernameState.value = val;
+            }}
+          />
+          <EditProfileField
+            label="First name"
+            placeholder="First name"
+            text={firstNameState}
+            onTextChange={(val) => {
+              firstNameState.value = val;
+            }}
+          />
+          <EditProfileField
+            label="Last name"
+            placeholder="Last name"
+            text={lastNameState}
+            onTextChange={(val) => {
+              lastNameState.value = val;
+            }}
+          />
 
-          {/* First Name Field */}
-          <VStack spacing={8} alignment="leading">
-            <Text
-              modifiers={[
-                font({ size: 12 }),
-                foregroundStyle(getNativeDefault("secondaryText")),
-              ]}
-            >
-              FIRST NAME
-            </Text>
-            <ZStack
-              modifiers={[
-                background(getNativeDefault("secondaryBackground")),
-                cornerRadius(16),
-              ]}
-            >
-              <TextField
-                placeholder="First name"
-                text={firstNameState}
-                onTextChange={(val) => {
-                  firstNameState.value = val;
-                }}
-                // editable={!saving}
-                modifiers={[
-                  font({ size: 16 }),
-                  foregroundStyle(getNativeDefault("text")),
-                  padding({ horizontal: 14, vertical: 12 }),
-                ]}
-              />
-            </ZStack>
-          </VStack>
-
-          {/* Last Name Field */}
-          <VStack spacing={8} alignment="leading">
-            <Text
-              modifiers={[
-                font({ size: 12 }),
-                foregroundStyle(getNativeDefault("secondaryText")),
-              ]}
-            >
-              LAST NAME
-            </Text>
-            <ZStack
-              modifiers={[
-                background(getNativeDefault("secondaryBackground")),
-                cornerRadius(16),
-              ]}
-            >
-              <TextField
-                placeholder="Last name"
-                text={lastNameState}
-                onTextChange={(val) => {
-                  lastNameState.value = val;
-                }}
-                // editable={!saving}
-                modifiers={[
-                  font({ size: 16 }),
-                  foregroundStyle(getNativeDefault("text")),
-                  padding({ horizontal: 14, vertical: 12 }),
-                ]}
-              />
-            </ZStack>
-          </VStack>
-
-          {/* Save Changes Button */}
           <Button
             onPress={() => !saving && handleSave()}
             modifiers={[
@@ -309,8 +238,8 @@ export function EditProfileModal({ visible, onClose }: Props) {
               ) : (
                 <Text
                   modifiers={[
-                    font({ size: 16, weight: "bold" }),
-                    foregroundStyle("#FFFFFF"),
+                    font({ size: 16, weight: "medium" }),
+                    foregroundStyle("#ffffff"),
                   ]}
                 >
                   Save changes
