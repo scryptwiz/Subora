@@ -9,7 +9,6 @@ import {
 import { useSubscriptions } from "@/contexts/subscriptions-context";
 import { useSupabase } from "@/hooks/use-supabase";
 import { useThemeColors } from "@/hooks/use-theme-colors";
-import { saveSubscriptionReminders } from "@/lib/add-subscription/save-reminders";
 import { transactionDateToNextRenewalIso } from "@/lib/billing-date";
 import {
   countSelected,
@@ -143,7 +142,7 @@ export default function ImportSubscriptionsFromPdfScreen() {
           line.transactionDate,
           line.inferredBillingCycle,
         );
-        const newId = await insertSubscription({
+        await insertSubscription({
           name: (
             line.suggestedName ??
             line.merchantGuess ??
@@ -158,7 +157,6 @@ export default function ImportSubscriptionsFromPdfScreen() {
           nextRenewal: renewal,
           active: true,
         });
-        await saveSubscriptionReminders(supabase, userId, newId, [0]);
       }
       router.back();
     } catch (e) {

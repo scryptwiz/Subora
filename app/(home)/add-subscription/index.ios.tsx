@@ -8,6 +8,11 @@ import {
   getCurrencyOption,
   SUPPORTED_CURRENCIES,
 } from "@/constants/currencies";
+import {
+  MAX_REMINDER_OFFSETS,
+  REMINDER_OFFSET_OPTIONS,
+  toggleReminderOffset,
+} from "@/constants/reminder-offsets";
 import { useThemeColors } from "@/hooks/use-theme-colors";
 import {
   Button,
@@ -52,14 +57,6 @@ const CYCLES = [
   { tag: "year", label: "Yearly" },
 ];
 
-const REMINDER_OPTIONS = [
-  { id: 0, label: "Same day" },
-  { id: 2, label: "2 days before" },
-  { id: 5, label: "5 days before" },
-];
-
-const MAX_REMINDERS = 3;
-
 function AddSubscriptionFormInner() {
   const { colors, scheme } = useThemeColors();
   const {
@@ -100,12 +97,7 @@ function AddSubscriptionFormInner() {
   }, [domainInput]);
 
   const toggle = (offset: number) => {
-    if (reminderOffsets.includes(offset)) {
-      setReminderOffsets(reminderOffsets.filter((o) => o !== offset));
-    } else {
-      if (reminderOffsets.length >= MAX_REMINDERS) return;
-      setReminderOffsets([...reminderOffsets, offset]);
-    }
+    setReminderOffsets(toggleReminderOffset(reminderOffsets, offset));
   };
 
   const currencyOption = getCurrencyOption(currency);
@@ -218,17 +210,17 @@ function AddSubscriptionFormInner() {
           </Section>
 
           <Section title="Reminders (up to 3)">
-            {REMINDER_OPTIONS.map((option) => {
-              const isSelected = reminderOffsets.includes(option.id);
+            {REMINDER_OFFSET_OPTIONS.map((option) => {
+              const isSelected = reminderOffsets.includes(option.value);
               const atCap =
-                reminderOffsets.length >= MAX_REMINDERS && !isSelected;
+                reminderOffsets.length >= MAX_REMINDER_OFFSETS && !isSelected;
 
               return (
                 <HStack
-                  key={option.id}
+                  key={option.value}
                   modifiers={[
                     contentShape(shapes.rectangle()),
-                    onTapGesture(() => toggle(option.id)),
+                    onTapGesture(() => toggle(option.value)),
                     disabled(atCap),
                     opacity(atCap ? 0.4 : 1),
                   ]}

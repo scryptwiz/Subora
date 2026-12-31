@@ -1,16 +1,10 @@
+import {
+  MAX_REMINDER_OFFSETS,
+  REMINDER_OFFSET_OPTIONS,
+} from "@/constants/reminder-offsets";
 import { useThemeColors } from "@/hooks/use-theme-colors";
 import { Typography } from "@/theme/typography";
 import { Pressable, StyleSheet, Text, View } from "react-native";
-
-const OPTIONS = [
-  { label: "Same day", value: 0 },
-  { label: "1 day", value: 1 },
-  { label: "2 days", value: 2 },
-  { label: "3 days", value: 3 },
-  { label: "5 days", value: 5 },
-  { label: "7 days", value: 7 },
-  { label: "14 days", value: 14 },
-] as const;
 
 type Props = {
   selected: number[];
@@ -27,9 +21,10 @@ export function NotificationsReminderOffsetsChips({
 
   return (
     <View style={styles.container}>
-      {OPTIONS.map((opt) => {
+      {REMINDER_OFFSET_OPTIONS.map((opt) => {
         const active = selected.includes(opt.value);
-        const chipDisabled = disabled || (!active && selected.length >= 3);
+        const chipDisabled =
+          disabled || (!active && selected.length >= MAX_REMINDER_OFFSETS);
         return (
           <Pressable
             key={opt.value}
@@ -64,7 +59,7 @@ export function NotificationsReminderOffsetsChips({
                 },
               ]}
             >
-              {opt.label}
+              {opt.shortLabel}
             </Text>
           </Pressable>
         );

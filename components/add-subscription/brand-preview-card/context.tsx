@@ -3,7 +3,7 @@ import { usePreferences } from "@/contexts/preferences-context";
 import { useSubscriptions } from "@/contexts/subscriptions-context";
 import { useDetectedDomain } from "@/hooks/use-detected-domain";
 import { useSupabase } from "@/hooks/use-supabase";
-import { saveSubscriptionReminders } from "@/lib/add-subscription/save-reminders";
+import { persistSubscriptionReminderChoice } from "@/lib/add-subscription/save-reminders";
 import { dateToBillingIso, nextRenewalDate } from "@/lib/billing-date";
 import { useAuth } from "@clerk/expo";
 import { useLocalSearchParams, useRouter } from "expo-router";
@@ -16,7 +16,8 @@ export const useBrandPreview = () => {
   const supabase = useSupabase();
   const { userId } = useAuth();
   const router = useRouter();
-  const { insertSubscription, updateSubscription } = useSubscriptions();
+  const { insertSubscription, updateSubscription, refetch } = useSubscriptions();
+  const { reminderOffsets: defaultReminderOffsets } = usePreferences();
 
   const priceNumber = useMemo(() => {
     return parseFloat(store.price.replace(",", "."));
@@ -55,11 +56,12 @@ export const useBrandPreview = () => {
           active: store.active,
         });
         if (supabase && userId) {
-          await saveSubscriptionReminders(
+          await persistSubscriptionReminderChoice(
             supabase,
             userId,
             store.editingId,
             store.reminderOffsets,
+            defaultReminderOffsets,
           );
         }
       } else {
@@ -77,14 +79,16 @@ export const useBrandPreview = () => {
           active: true,
         });
         if (supabase && userId) {
-          await saveSubscriptionReminders(
+          await persistSubscriptionReminderChoice(
             supabase,
             userId,
             newId,
             store.reminderOffsets,
+            defaultReminderOffsets,
           );
         }
       }
+      if (supabase && userId) await refetch();
       router.back();
     } catch (e) {
       const message =
@@ -108,11 +112,13 @@ export const useBrandPreview = () => {
     store.renewalDate,
     store.active,
     store.reminderOffsets,
+    defaultReminderOffsets,
     priceNumber,
     supabase,
     userId,
     insertSubscription,
     updateSubscription,
+    refetch,
     router,
   ]);
 
@@ -150,7 +156,11 @@ export function BrandPreviewProvider({
   const supabase = useSupabase();
   const { userId } = useAuth();
   const { subscriptions } = useSubscriptions();
-  const { displayCurrency, loading: prefsLoading } = usePreferences();
+  const {
+    displayCurrency,
+    reminderOffsets: defaultReminderOffsets,
+    loading: prefsLoading,
+  } = usePreferences();
 
   const store = useSubscriptionFormStore();
   useDetectedDomain();
@@ -172,8 +182,19 @@ export function BrandPreviewProvider({
   useEffect(() => {
     if (isEditing) return;
     if (prefsLoading) return;
-    store.hydrateForm({ currency: displayCurrency });
-  }, [prefsLoading, displayCurrency, isEditing]);
+    store.hydrateForm({
+      currency: displayCurrency,
+      ...(store.remindersEdited
+        ? {}
+        : { reminderOffsets: defaultReminderOffsets }),
+    });
+  }, [
+    prefsLoading,
+    displayCurrency,
+    defaultReminderOffsets,
+    isEditing,
+    store.remindersEdited,
+  ]);
 
   // Hydrate editing subscription details
   useEffect(() => {
@@ -245,9 +266,9 @@ export function BrandPreviewProvider({
     store.hydrateForm(partial);
   }, [isEditing, params]);
 
-  // Hydrate reminders from DB
   useEffect(() => {
-    if (!isEditing || !editingId || !supabase || !userId) return;
+    if (!isEditing || !editingId || !supabase || !userId || prefsLoading) return;
+    if (store.remindersEdited) return;
     void supabase
       .from("subscription_reminders")
       .select("offset_days")
@@ -257,9 +278,19 @@ export function BrandPreviewProvider({
         const offsets = ((data ?? []) as { offset_days: number }[]).map(
           (r) => r.offset_days,
         );
-        store.hydrateForm({ reminderOffsets: offsets.length ? offsets : [0] });
+        store.hydrateForm({
+          reminderOffsets: offsets.length ? offsets : defaultReminderOffsets,
+        });
       });
-  }, [isEditing, editingId, supabase, userId]);
+  }, [
+    isEditing,
+    editingId,
+    supabase,
+    userId,
+    prefsLoading,
+    defaultReminderOffsets,
+    store.remindersEdited,
+  ]);
 
   return <>{children}</>;
 }

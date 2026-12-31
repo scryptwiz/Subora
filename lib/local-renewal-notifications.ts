@@ -1,3 +1,4 @@
+import { nextRenewalIso } from '@/lib/billing-date'
 import type { Subscription } from '@/lib/subscriptions'
 import * as Notifications from 'expo-notifications'
 import { Platform } from 'react-native'
@@ -31,10 +32,17 @@ function triggerDateForReminder(renewalIso: string, daysBefore: number): Date {
     return d
 }
 
+function cleanOffsets(offsets: number[]): number[] {
+    return [...new Set(offsets)]
+        .filter(n => n >= 0 && n <= 30)
+        .sort((a, b) => a - b)
+        .slice(0, 3)
+}
+
 export type LocalRenewalPrefs = {
     enabled: boolean
-    /** Up to 3 UTC-aligned offsets (days before renewal at 09:00 local). */
     reminderOffsets: number[]
+    offsetsBySubscription: Record<string, number[]>
 }
 
 /**
@@ -52,20 +60,22 @@ export async function syncLocalRenewalNotifications(
 
     if (!prefs.enabled) return
 
-    const offsets = [...new Set(prefs.reminderOffsets)].filter(n => n >= 0 && n <= 30).sort((a, b) => a - b).slice(0, 3)
-    if (offsets.length === 0) return
-
+    const defaults = cleanOffsets(prefs.reminderOffsets)
     const now = Date.now()
     const active = subs.filter(s => s.active)
     let scheduled = 0
     const cap = 48
 
     for (const s of active) {
+        const own = prefs.offsetsBySubscription[s.id]
+        const offsets = own?.length ? cleanOffsets(own) : defaults
+        if (offsets.length === 0) continue
+        const renewalIso = nextRenewalIso(s.nextRenewal, s.billingCycle)
         for (const daysBefore of offsets) {
             if (scheduled >= cap) return
-            const when = triggerDateForReminder(s.nextRenewal, daysBefore)
+            const when = triggerDateForReminder(renewalIso, daysBefore)
             if (when.getTime() <= now) continue
-            const dateLabel = s.nextRenewal.slice(0, 10)
+            const dateLabel = renewalIso.slice(0, 10)
             const body =
                 daysBefore === 0
                     ? `${s.name} renews today (${dateLabel})`

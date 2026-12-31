@@ -1,13 +1,12 @@
+import {
+  MAX_REMINDER_OFFSETS,
+  REMINDER_OFFSET_OPTIONS,
+  toggleReminderOffset,
+} from "@/constants/reminder-offsets";
 import { useThemeColors } from "@/hooks/use-theme-colors";
 import { Typography } from "@/theme/typography";
 import React from "react";
 import { Pressable, StyleSheet, Text, View } from "react-native";
-
-const REMINDER_OPTIONS = [
-  { label: "Same day", value: 0 },
-  { label: "2 days before", value: 2 },
-  { label: "5 days before", value: 5 },
-] as const;
 
 type ReminderOffsetChipsProps = {
   reminderOffsets: number[];
@@ -26,18 +25,15 @@ export function ReminderOffsetChips({
         Reminders, up to 3
       </Text>
       <View style={styles.chipsContainer}>
-        {REMINDER_OPTIONS.map((opt) => {
+        {REMINDER_OFFSET_OPTIONS.map((opt) => {
           const active = reminderOffsets.includes(opt.value);
-          const disabled = !active && reminderOffsets.length >= 3;
+          const disabled =
+            !active && reminderOffsets.length >= MAX_REMINDER_OFFSETS;
           return (
             <Pressable
               key={opt.value}
               onPress={() =>
-                onChange((prev) =>
-                  active
-                    ? prev.filter((v) => v !== opt.value)
-                    : [...prev, opt.value].slice(0, 3),
-                )
+                onChange((prev) => toggleReminderOffset(prev, opt.value))
               }
               disabled={disabled}
               style={[

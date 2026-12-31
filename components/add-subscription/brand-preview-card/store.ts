@@ -18,6 +18,7 @@ export interface SubscriptionFormState {
   renewalDate: Date;
   active: boolean;
   reminderOffsets: number[];
+  remindersEdited: boolean;
   saving: boolean;
   isEditing: boolean;
   editingId: string | undefined;
@@ -61,7 +62,8 @@ export const useSubscriptionFormStore = create<SubscriptionFormState>(
     currency: DEFAULT_CURRENCY,
     renewalDate: new Date(),
     active: true,
-    reminderOffsets: [0],
+    reminderOffsets: [1],
+    remindersEdited: false,
     saving: false,
     isEditing: false,
     editingId: undefined,
@@ -89,6 +91,7 @@ export const useSubscriptionFormStore = create<SubscriptionFormState>(
     setActive: (active) => set({ active }),
     setReminderOffsets: (offsets) =>
       set((state) => ({
+        remindersEdited: true,
         reminderOffsets:
           typeof offsets === "function"
             ? offsets(state.reminderOffsets)
@@ -134,7 +137,8 @@ export const useSubscriptionFormStore = create<SubscriptionFormState>(
         currency: DEFAULT_CURRENCY,
         renewalDate: new Date(),
         active: true,
-        reminderOffsets: [0],
+        reminderOffsets: [1],
+        remindersEdited: false,
         saving: false,
         isEditing: false,
         editingId: undefined,

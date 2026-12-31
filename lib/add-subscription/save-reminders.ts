@@ -1,3 +1,4 @@
+import { sameReminderOffsets } from "@/constants/reminder-offsets";
 import type { SupabaseClient } from "@supabase/supabase-js";
 
 export async function saveSubscriptionReminders(
@@ -22,4 +23,21 @@ export async function saveSubscriptionReminders(
   }));
   const { error } = await supabase.from("subscription_reminders").insert(rows);
   if (error) throw error;
+}
+
+export async function persistSubscriptionReminderChoice(
+  supabase: SupabaseClient,
+  userId: string,
+  subscriptionId: string,
+  offsets: number[],
+  defaultOffsets: number[],
+): Promise<void> {
+  const custom =
+    offsets.length > 0 && !sameReminderOffsets(offsets, defaultOffsets);
+  await saveSubscriptionReminders(
+    supabase,
+    userId,
+    subscriptionId,
+    custom ? offsets : [],
+  );
 }
