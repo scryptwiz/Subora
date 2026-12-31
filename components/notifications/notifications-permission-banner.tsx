@@ -30,8 +30,7 @@ export function NotificationsPermissionBanner() {
         Notifications are off
       </Text>
       <Text style={[styles.description, { color: colors.secondaryText }]}>
-        Enable alerts in system Settings so Subora can remind you before
-        renewals
+        Turn them on in your phone settings to get reminders
       </Text>
     </View>
   );
@@ -49,6 +48,6 @@ const styles = StyleSheet.create({
   },
   description: {
     marginTop: 4,
-    ...Typography.caption,
+    ...Typography.small,
   },
 });

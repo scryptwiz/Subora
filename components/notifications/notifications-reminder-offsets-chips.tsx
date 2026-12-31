@@ -88,6 +88,6 @@ const styles = StyleSheet.create({
     justifyContent: "center",
   },
   chipText: {
-    ...Typography.caption,
+    ...Typography.small,
   },
 });

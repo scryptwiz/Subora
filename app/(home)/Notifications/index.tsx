@@ -92,9 +92,7 @@ export default function NotificationsScreen() {
         keyboardShouldPersistTaps="handled"
       >
         <Text style={[styles.descriptionText, { color: colors.secondaryText }]}>
-          Subora reminds you before your subscriptions renew based on the
-          renewal dates you save. Reminders are sent once per day (UTC) using
-          your default lead times below (up to three).
+          Get a heads-up before your subscriptions renew
         </Text>
 
         <NotificationsPermissionBanner />
@@ -137,6 +135,6 @@ const styles = StyleSheet.create({
     ...Typography.titleBold,
   },
   descriptionText: {
-    ...Typography.small,
+    ...Typography.body,
   },
 });

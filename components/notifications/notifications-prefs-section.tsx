@@ -1,7 +1,6 @@
 import { NotificationsReminderOffsetsChips } from "@/components/notifications/notifications-reminder-offsets-chips";
 import { useThemeColors } from "@/hooks/use-theme-colors";
 import { Typography } from "@/theme/typography";
-import { Feather } from "@expo/vector-icons";
 import { StyleSheet, Switch, Text, View } from "react-native";
 
 type Props = {
@@ -23,9 +22,6 @@ export function NotificationsPrefsSection({
 
   return (
     <View style={styles.container}>
-      <Text style={[styles.sectionHeader, { color: colors.mutedText }]}>
-        Reminders
-      </Text>
       <View
         style={[
           styles.card,
@@ -38,10 +34,7 @@ export function NotificationsPrefsSection({
         <View style={styles.row}>
           <View style={styles.textContainer}>
             <Text style={[styles.rowTitle, { color: colors.text }]}>
-              Push and local alerts
-            </Text>
-            <Text style={[styles.rowDescription, { color: colors.secondaryText }]}>
-              We also send a server reminder when your device is online
+              Renewal reminders
             </Text>
           </View>
           <Switch
@@ -58,15 +51,11 @@ export function NotificationsPrefsSection({
         <View style={[styles.divider, { backgroundColor: colors.separator }]} />
         <View style={styles.detailsContainer}>
           <View style={styles.headerRow}>
-            <View style={styles.subHeader}>
-              <Feather name="clock" size={16} color={colors.secondaryText} />
-              <Text style={[styles.rowTitle, { color: colors.text }]}>
-                Days before renewal
-              </Text>
-            </View>
+            <Text style={[styles.sectionTitle, { color: colors.text }]}>
+              Days before renewal
+            </Text>
             <Text style={[styles.rowDescription, { color: colors.secondaryText }]}>
-              Default for subscriptions without their own reminder pattern. Pick
-              up to 3. Server matching uses UTC; local alerts use device time
+              Pick up to 3. Subscriptions with their own reminders keep them
             </Text>
           </View>
           <NotificationsReminderOffsetsChips
@@ -82,10 +71,6 @@ export function NotificationsPrefsSection({
 
 const styles = StyleSheet.create({
   container: { gap: 12 },
-  sectionHeader: {
-    paddingHorizontal: 4,
-    ...Typography.caption,
-  },
   card: {
     overflow: "hidden",
     borderRadius: 16,
@@ -101,9 +86,9 @@ const styles = StyleSheet.create({
   },
   textContainer: { flex: 1 },
   rowTitle: { ...Typography.bodyMedium },
+  sectionTitle: { ...Typography.smallMedium },
   rowDescription: {
-    marginTop: 2,
-    ...Typography.caption,
+    ...Typography.small,
   },
   divider: { height: StyleSheet.hairlineWidth },
   detailsContainer: {
@@ -111,10 +96,5 @@ const styles = StyleSheet.create({
     paddingHorizontal: 16,
     paddingVertical: 16,
   },
-  subHeader: {
-    flexDirection: "row",
-    alignItems: "center",
-    gap: 8,
-  },
-  headerRow: { gap: 8 },
+  headerRow: { gap: 4 },
 });
