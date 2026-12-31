@@ -1,0 +1,22 @@
+# Saves nothing. Uses last month so the picked day is always in the past.
+appId: com.kelvin.subora
+name: A past renewal date shows the next renewal
+tags:
+  - safe
+---
+- runFlow: ../subflows/open-app.yaml
+- openLink: "subora://NewSubscription"
+- tapOn: "e.g. Netflix"
+- inputText: "Netflix"
+- tapOn: "0.00"
+- inputText: "10"
+- assertNotVisible: "Next renewal"
+- tapOn: "Date Picker"
+- tapOn: "Previous Month"
+- tapOn: ".*\\b15\\b.*"
+# Closes the calendar.
+- tapOn:
+    point: "50%,10%"
+- scrollUntilVisible:
+    element: "Next renewal"
+    direction: DOWN

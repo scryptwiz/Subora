@@ -6,12 +6,15 @@ import {
 import { ReminderNotificationsNudge } from "@/components/add-subscription/reminder-notifications-nudge";
 import { ReminderOffsetChips } from "@/components/add-subscription/reminder-offset-chips";
 import { useThemeColors } from "@/hooks/use-theme-colors";
+import { isPastDate, nextRenewalDate } from "@/lib/billing-date";
+import type { BillingCycle } from "@/lib/subscriptions";
+import { Typography } from "@/theme/typography";
 import React from "react";
-import { StyleSheet, View } from "react-native";
+import { StyleSheet, Text, View } from "react-native";
 
 type BillingAndRemindersCardProps = {
   renewalDate: Date;
-  minRenewalDate: Date;
+  cycle: BillingCycle;
   onRenewalDateChange: (value: Date) => void;
   formatRenewalDate: (value: Date) => string;
   reminderOffsets: number[];
@@ -20,7 +23,7 @@ type BillingAndRemindersCardProps = {
 
 export function BillingAndRemindersCard({
   renewalDate,
-  minRenewalDate,
+  cycle,
   onRenewalDateChange,
   formatRenewalDate,
   reminderOffsets,
@@ -45,8 +48,13 @@ export function BillingAndRemindersCard({
           value={renewalDate}
           onChange={onRenewalDateChange}
           formatValue={formatRenewalDate}
-          minimumDate={minRenewalDate}
         />
+        {isPastDate(renewalDate) ? (
+          <Text style={[styles.nextRenewal, { color: colors.secondaryText }]}>
+            Next renewal:{" "}
+            {formatRenewalDate(nextRenewalDate(renewalDate, cycle))}
+          </Text>
+        ) : null}
         <RowDivider />
         <ReminderNotificationsNudge />
         <ReminderOffsetChips
@@ -66,5 +74,11 @@ const styles = StyleSheet.create({
     overflow: "hidden",
     borderRadius: 16,
     borderWidth: StyleSheet.hairlineWidth,
+  },
+  nextRenewal: {
+    ...Typography.small,
+    paddingLeft: 60,
+    paddingRight: 16,
+    paddingBottom: 16,
   },
 });

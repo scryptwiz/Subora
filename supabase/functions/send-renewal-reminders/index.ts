@@ -1,4 +1,5 @@
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2.49.1'
+import { nextRenewalUtc, type BillingCycle } from './next-renewal.ts'
 
 const EXPO_PUSH_URL = 'https://exp.host/--/api/v2/push/send'
 
@@ -24,6 +25,7 @@ type SubscriptionRow = {
     user_id: string
     name: string
     next_renewal: string
+    billing_cycle: BillingCycle
     active: boolean
 }
 
@@ -80,7 +82,7 @@ Deno.serve(async (req: Request): Promise<Response> => {
         { data: logs },
         { data: reminderRows },
     ] = await Promise.all([
-            supabase.from('subscriptions').select('id, user_id, name, next_renewal, active').eq('active', true),
+            supabase.from('subscriptions').select('id, user_id, name, next_renewal, billing_cycle, active').eq('active', true),
             supabase.from('user_settings').select('user_id, notifications_enabled, reminder_days_before, reminder_default_offsets'),
             supabase.from('push_tokens').select('user_id, expo_push_token, updated_at'),
             supabase.from('renewal_notification_log').select('subscription_id, renewal_at, offset_days'),
@@ -125,7 +127,8 @@ Deno.serve(async (req: Request): Promise<Response> => {
         ((logs as LogRow[] | null) ?? []).map(l => logKey(l.subscription_id, l.renewal_at, l.offset_days ?? 0))
     )
 
-    const todayUtc = utcDateOnlyMs(new Date())
+    const now = new Date()
+    const todayUtc = utcDateOnlyMs(now)
 
     const tokenByUser = new Map<string, string[]>()
     const tokenRows = (tokens as PushTokenRow[] | null) ?? []
@@ -144,16 +147,18 @@ Deno.serve(async (req: Request): Promise<Response> => {
         const enabled = st ? st.notifications_enabled : true
         if (!enabled) continue
 
-        const renewalUtc = utcDateOnlyMs(new Date(sub.next_renewal))
+        const renewal = nextRenewalUtc(sub.next_renewal, sub.billing_cycle, now)
+        const renewalIso = renewal.toISOString()
+        const renewalUtc = utcDateOnlyMs(renewal)
         const offsetsRaw = remindersBySub.get(sub.id) ?? defaultOffsets(sub.user_id)
         const offsets = [...new Set(offsetsRaw)].sort((a, b) => a - b).slice(0, 3)
         const expoTokens = tokenByUser.get(sub.user_id) ?? []
         if (!expoTokens.length) continue
-        const dateLabel = new Date(sub.next_renewal).toISOString().slice(0, 10)
+        const dateLabel = renewalIso.slice(0, 10)
         for (const offset of offsets) {
             const targetDay = addUtcCalendarDays(todayUtc, offset)
             if (renewalUtc !== targetDay) continue
-            if (sentSet.has(logKey(sub.id, sub.next_renewal, offset))) continue
+            if (sentSet.has(logKey(sub.id, renewalIso, offset))) continue
             const body =
                 offset === 0
                     ? `${sub.name} renews today (${dateLabel})`
@@ -172,7 +177,7 @@ Deno.serve(async (req: Request): Promise<Response> => {
             }
             logInserts.push({
                 subscription_id: sub.id,
-                renewal_at: normRenewalIso(sub.next_renewal),
+                renewal_at: renewalIso,
                 offset_days: offset,
             })
         }

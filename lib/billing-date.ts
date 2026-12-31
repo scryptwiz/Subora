@@ -10,44 +10,53 @@ export function dateToBillingIso(date: Date): string {
   return utcNoon.toISOString();
 }
 
-function addBillingCycle(date: Date, billingCycle: "month" | "year"): Date {
-  if (billingCycle === "year") {
-    return new Date(date.getFullYear() + 1, date.getMonth(), date.getDate());
-  }
-  return new Date(date.getFullYear(), date.getMonth() + 1, date.getDate());
+function startOfDay(date: Date): Date {
+  return new Date(date.getFullYear(), date.getMonth(), date.getDate());
+}
+
+/** Clamps to the month's last day, so Jan 31 plus one month is Feb 28. */
+function addMonths(date: Date, months: number): Date {
+  const year = date.getFullYear();
+  const month = date.getMonth() + months;
+  const lastDay = new Date(year, month + 1, 0).getDate();
+  return new Date(year, month, Math.min(date.getDate(), lastDay));
+}
+
+export function isPastDate(date: Date, now: Date = new Date()): boolean {
+  return startOfDay(date) < startOfDay(now);
+}
+
+/** The first renewal on or after today, counting whole cycles from `date`. */
+export function nextRenewalDate(
+  date: Date,
+  billingCycle: "month" | "year",
+  now: Date = new Date(),
+): Date {
+  const start = startOfDay(date);
+  const step = billingCycle === "year" ? 12 : 1;
+  let months = 0;
+  while (isPastDate(addMonths(start, months), now)) months += step;
+  return addMonths(start, months);
+}
+
+/** Same as `nextRenewalDate` for stored dates. Upcoming dates are unchanged. */
+export function nextRenewalIso(
+  iso: string,
+  billingCycle: "month" | "year",
+  now: Date = new Date(),
+): string {
+  const date = new Date(iso);
+  if (Number.isNaN(date.getTime()) || !isPastDate(date, now)) return iso;
+  return dateToBillingIso(nextRenewalDate(date, billingCycle, now));
 }
 
 export function transactionDateToNextRenewalIso(
   transactionDate: string | undefined,
   billingCycle: "month" | "year" = "month",
 ): string {
-  const now = new Date();
-  const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
-  if (!transactionDate) {
-    return dateToBillingIso(now);
-  }
-
-  const parsed = new Date(transactionDate);
-  if (Number.isNaN(parsed.getTime())) {
-    return dateToBillingIso(now);
-  }
-
-  const transactionDay = new Date(
-    parsed.getFullYear(),
-    parsed.getMonth(),
-    parsed.getDate(),
-  );
-
-  if (transactionDay >= today) {
-    return dateToBillingIso(transactionDay);
-  }
-
-  const nextRenewal = addBillingCycle(transactionDay, billingCycle);
-  if (nextRenewal < today) {
-    return dateToBillingIso(now);
-  }
-
-  return dateToBillingIso(nextRenewal);
+  const parsed = transactionDate ? new Date(transactionDate) : new Date();
+  if (Number.isNaN(parsed.getTime())) return dateToBillingIso(new Date());
+  return dateToBillingIso(nextRenewalDate(parsed, billingCycle));
 }
 
 /** Friendly label for a calendar date (uses local timezone). */

@@ -56,12 +56,6 @@ function AddSubscriptionScreenInner() {
 
   const [emojiPickerOpen, setEmojiPickerOpen] = useState(false);
 
-  const minRenewalDate = useMemo(() => {
-    const d = new Date();
-    d.setHours(0, 0, 0, 0);
-    return d;
-  }, []);
-
   const suggestions = useMemo(() => searchPresets(name, 5), [name]);
   const priceRef = useRef<TextInput>(null);
 
@@ -172,7 +166,7 @@ function AddSubscriptionScreenInner() {
 
         <BillingAndRemindersCard
           renewalDate={renewalDate}
-          minRenewalDate={minRenewalDate}
+          cycle={cycle}
           onRenewalDateChange={setRenewalDate}
           formatRenewalDate={formatBillingDate}
           reminderOffsets={reminderOffsets}

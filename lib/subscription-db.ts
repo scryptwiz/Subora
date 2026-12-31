@@ -1,3 +1,4 @@
+import type { UpdateSubscriptionInput } from '@/contexts/subscriptions-context'
 import type { BillingCycle, Subscription } from '@/lib/subscriptions'
 
 /** Row shape returned by PostgREST for `public.subscriptions`. */
@@ -35,5 +36,44 @@ export function rowToSubscription(row: SubscriptionRow): Subscription {
         active: row.active,
         paymentMethod: row.payment_method ?? undefined,
         createdAt: row.created_at ?? undefined,
+    }
+}
+
+export function applySubscriptionPatch(
+    sub: Subscription,
+    patch: UpdateSubscriptionInput
+): Subscription {
+    return {
+        ...sub,
+        ...(patch.name !== undefined ? { name: patch.name } : null),
+        ...(patch.plan !== undefined ? { plan: patch.plan ?? undefined } : null),
+        ...(patch.domain !== undefined
+            ? {
+                  domain: patch.domain.trim() ? patch.domain.trim() : undefined,
+              }
+            : null),
+        ...(patch.iconSlug !== undefined
+            ? { iconSlug: patch.iconSlug ?? undefined }
+            : null),
+        ...(patch.brandColor !== undefined
+            ? { brandColor: patch.brandColor ?? undefined }
+            : null),
+        ...(patch.emoji !== undefined
+            ? { emoji: patch.emoji ?? undefined }
+            : null),
+        ...(patch.price !== undefined ? { price: patch.price } : null),
+        ...(patch.currency !== undefined
+            ? { currency: patch.currency }
+            : null),
+        ...(patch.billingCycle !== undefined
+            ? { billingCycle: patch.billingCycle }
+            : null),
+        ...(patch.nextRenewal !== undefined
+            ? { nextRenewal: patch.nextRenewal }
+            : null),
+        ...(patch.active !== undefined ? { active: patch.active } : null),
+        ...(patch.paymentMethod !== undefined
+            ? { paymentMethod: patch.paymentMethod ?? undefined }
+            : null),
     }
 }

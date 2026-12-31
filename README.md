@@ -64,7 +64,7 @@ brew install mobile-dev-inc/tap/maestro
 Start Metro with `bun start`, open the app in an iOS simulator, sign in, and add at least one active subscription. Then:
 
 ```bash
-bun run test:e2e         # navigation, search, logo lookup, deactivate prompt; saves nothing
+bun run test:e2e         # navigation, search, logo lookup, past dates, deactivate prompt; saves nothing
 bun run test:e2e:writes  # adds, pauses and deletes a "Maestro E2E" subscription
 ```
 

@@ -1,6 +1,7 @@
 import { isSupabaseConfigured, useSupabase } from '@/hooks/use-supabase'
 import { useSyncLocalRenewalNotifications } from '@/hooks/use-sync-local-renewal-notifications'
-import { rowToSubscription, type SubscriptionRow } from '@/lib/subscription-db'
+import { useUpcomingRenewals } from '@/hooks/use-upcoming-renewals'
+import { applySubscriptionPatch, rowToSubscription, type SubscriptionRow } from '@/lib/subscription-db'
 import type { BillingCycle, Subscription } from '@/lib/subscriptions'
 import { useAuth } from '@clerk/expo'
 import React, {
@@ -45,7 +46,8 @@ const SubscriptionsContext = createContext<SubscriptionsContextValue | null>(nul
 export function SubscriptionsProvider({ children }: { children: ReactNode }) {
     const supabase = useSupabase()
     const { userId, isLoaded } = useAuth()
-    const [subscriptions, setSubscriptions] = useState<Subscription[]>([])
+    const [storedSubscriptions, setSubscriptions] = useState<Subscription[]>([])
+    const subscriptions = useUpcomingRenewals(storedSubscriptions)
     const [loading, setLoading] = useState(true)
     const [error, setError] = useState<string | null>(null)
 
@@ -97,42 +99,9 @@ export function SubscriptionsProvider({ children }: { children: ReactNode }) {
     const applyLocalPatch = useCallback(
         (id: string, patch: UpdateSubscriptionInput) => {
             setSubscriptions(prev => {
-                const next = prev.map(sub => {
-                    if (sub.id !== id) return sub
-                    return {
-                        ...sub,
-                        ...(patch.name !== undefined ? { name: patch.name } : null),
-                        ...(patch.plan !== undefined ? { plan: patch.plan ?? undefined } : null),
-                        ...(patch.domain !== undefined
-                            ? {
-                                  domain: patch.domain.trim() ? patch.domain.trim() : undefined,
-                              }
-                            : null),
-                        ...(patch.iconSlug !== undefined
-                            ? { iconSlug: patch.iconSlug ?? undefined }
-                            : null),
-                        ...(patch.brandColor !== undefined
-                            ? { brandColor: patch.brandColor ?? undefined }
-                            : null),
-                        ...(patch.emoji !== undefined
-                            ? { emoji: patch.emoji ?? undefined }
-                            : null),
-                        ...(patch.price !== undefined ? { price: patch.price } : null),
-                        ...(patch.currency !== undefined
-                            ? { currency: patch.currency }
-                            : null),
-                        ...(patch.billingCycle !== undefined
-                            ? { billingCycle: patch.billingCycle }
-                            : null),
-                        ...(patch.nextRenewal !== undefined
-                            ? { nextRenewal: patch.nextRenewal }
-                            : null),
-                        ...(patch.active !== undefined ? { active: patch.active } : null),
-                        ...(patch.paymentMethod !== undefined
-                            ? { paymentMethod: patch.paymentMethod ?? undefined }
-                            : null),
-                    }
-                })
+                const next = prev.map(sub =>
+                    sub.id === id ? applySubscriptionPatch(sub, patch) : sub
+                )
                 next.sort(
                     (a, b) => new Date(a.nextRenewal).getTime() - new Date(b.nextRenewal).getTime()
                 )

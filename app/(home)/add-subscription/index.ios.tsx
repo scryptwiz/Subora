@@ -3,6 +3,7 @@ import {
   BrandPreviewProvider,
   useBrandPreview,
 } from "@/components/add-subscription/brand-preview-card";
+import { NextRenewalRow } from "@/components/add-subscription/next-renewal-row.ios";
 import {
   getCurrencyOption,
   SUPPORTED_CURRENCIES,
@@ -213,6 +214,7 @@ function AddSubscriptionFormInner() {
               onDateChange={setRenewalDate}
               modifiers={[datePickerStyle("compact")]}
             />
+            <NextRenewalRow />
           </Section>
 
           <Section title="Reminders (up to 3)">

@@ -4,7 +4,7 @@ import { useSubscriptions } from "@/contexts/subscriptions-context";
 import { useDetectedDomain } from "@/hooks/use-detected-domain";
 import { useSupabase } from "@/hooks/use-supabase";
 import { saveSubscriptionReminders } from "@/lib/add-subscription/save-reminders";
-import { dateToBillingIso } from "@/lib/billing-date";
+import { dateToBillingIso, nextRenewalDate } from "@/lib/billing-date";
 import { useAuth } from "@clerk/expo";
 import { useLocalSearchParams, useRouter } from "expo-router";
 import { useCallback, useEffect, useMemo } from "react";
@@ -23,21 +23,21 @@ export const useBrandPreview = () => {
   }, [store.price]);
 
   const isValid = useMemo(() => {
-    const today = new Date();
-    today.setHours(0, 0, 0, 0);
-
     return (
       store.name.trim().length > 0 &&
       Number.isFinite(priceNumber) &&
-      priceNumber > 0 &&
-      store.renewalDate >= today
+      priceNumber > 0
     );
-  }, [store.name, priceNumber, store.renewalDate]);
+  }, [store.name, priceNumber]);
 
   const handleSave = useCallback(async () => {
     if (!isValid || store.saving) return;
 
     const domain = store.effectiveDomain?.trim() || undefined;
+
+    const nextRenewal = dateToBillingIso(
+      nextRenewalDate(store.renewalDate, store.cycle),
+    );
 
     store.setSaving(true);
     try {
@@ -51,7 +51,7 @@ export const useBrandPreview = () => {
           price: priceNumber,
           currency: store.currency.toUpperCase(),
           billingCycle: store.cycle,
-          nextRenewal: dateToBillingIso(store.renewalDate),
+          nextRenewal,
           active: store.active,
         });
         if (supabase && userId) {
@@ -73,7 +73,7 @@ export const useBrandPreview = () => {
           price: priceNumber,
           currency: store.currency.toUpperCase(),
           billingCycle: store.cycle,
-          nextRenewal: dateToBillingIso(store.renewalDate),
+          nextRenewal,
           active: true,
         });
         if (supabase && userId) {
@@ -181,21 +181,6 @@ export function BrandPreviewProvider({
 
     const next = new Date(editingSubscription.nextRenewal);
     const nextRenewal = !Number.isNaN(next.getTime()) ? next : new Date();
-
-    const today = new Date();
-    today.setHours(0, 0, 0, 0);
-
-    // Roll forward to future if it's in the past
-    if (nextRenewal < today) {
-      const cycle = editingSubscription.billingCycle;
-      while (nextRenewal < today) {
-        if (cycle === "year") {
-          nextRenewal.setFullYear(nextRenewal.getFullYear() + 1);
-        } else {
-          nextRenewal.setMonth(nextRenewal.getMonth() + 1);
-        }
-      }
-    }
 
     store.hydrateForm({
       name: editingSubscription.name,
