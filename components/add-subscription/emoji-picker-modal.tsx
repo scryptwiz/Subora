@@ -1,10 +1,10 @@
+import { Pressable } from "@/components/ui/pressable";
 import { EMOJI_CATEGORIES, type EmojiCategory } from "@/constants/emoji-categories";
 import { useThemeColors } from "@/hooks/use-theme-colors";
 import { Feather } from "@expo/vector-icons";
 import React, { useMemo, useState } from "react";
 import {
   Modal,
-  Pressable,
   ScrollView,
   StyleSheet,
   Text,

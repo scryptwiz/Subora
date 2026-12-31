@@ -2,7 +2,8 @@ import { SubscriptionLogo } from "@/components/subscriptions/subscription-logo";
 import { useThemeColors } from "@/hooks/use-theme-colors";
 import { Typography } from "@/theme/typography";
 import { Feather } from "@expo/vector-icons";
-import { Pressable, StyleSheet, Text, View } from "react-native";
+import { Pressable } from "@/components/ui/pressable";
+import { StyleSheet, Text, View } from "react-native";
 import { useBrandPreview } from "./context";
 
 type Props = {

@@ -1,8 +1,9 @@
+import { Pressable } from "@/components/ui/pressable";
 import { useThemeColors } from "@/hooks/use-theme-colors";
 import { Feather } from "@expo/vector-icons";
 import { useRouter } from "expo-router";
 import React from "react";
-import { Pressable, Text, View } from "react-native";
+import { Text, View } from "react-native";
 
 type Props = {
   title?: string;

@@ -1,4 +1,5 @@
 import { deleteAccountStyles as styles } from "@/components/profile/DeleteAcountModal.tsx/delete-account-styles";
+import { Pressable } from "@/components/ui/pressable";
 import { useThemeColors } from "@/hooks/use-theme-colors";
 import { Feather } from "@expo/vector-icons";
 import { useEffect, useMemo, useState } from "react";
@@ -7,7 +8,6 @@ import {
   KeyboardAvoidingView,
   Modal,
   Platform,
-  Pressable,
   ScrollView,
   Text,
   TextInput,

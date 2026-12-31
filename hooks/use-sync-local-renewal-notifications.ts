@@ -1,3 +1,4 @@
+import { useNotificationPermission } from '@/contexts/notification-permission-context'
 import { usePreferences } from '@/contexts/preferences-context'
 import { useSupabase } from '@/hooks/use-supabase'
 import { syncLocalRenewalNotifications } from '@/lib/local-renewal-notifications'
@@ -23,6 +24,7 @@ export function useSyncLocalRenewalNotifications(
     subscriptions: Subscription[]
 ): void {
     const { notificationsEnabled, reminderOffsets, loading } = usePreferences()
+    const { permissionStatus } = useNotificationPermission()
     const supabase = useSupabase()
     const { userId } = useAuth()
 
@@ -31,17 +33,21 @@ export function useSyncLocalRenewalNotifications(
         let cancelled = false
 
         void (async () => {
-            const { data, error } = await supabase
-                .from('subscription_reminders')
-                .select('subscription_id, offset_days')
-                .eq('user_id', userId)
-            if (cancelled || error) return
+            try {
+                const { data, error } = await supabase
+                    .from('subscription_reminders')
+                    .select('subscription_id, offset_days')
+                    .eq('user_id', userId)
+                if (cancelled || error) return
 
-            await syncLocalRenewalNotifications(subscriptions, {
-                enabled: notificationsEnabled,
-                reminderOffsets,
-                offsetsBySubscription: groupOffsets((data ?? []) as ReminderRow[]),
-            })
+                await syncLocalRenewalNotifications(subscriptions, {
+                    enabled: notificationsEnabled,
+                    reminderOffsets,
+                    offsetsBySubscription: groupOffsets((data ?? []) as ReminderRow[]),
+                })
+            } catch {
+                return
+            }
         })()
 
         return () => {
@@ -55,5 +61,6 @@ export function useSyncLocalRenewalNotifications(
         subscriptions,
         notificationsEnabled,
         reminderOffsets,
+        permissionStatus,
     ])
 }

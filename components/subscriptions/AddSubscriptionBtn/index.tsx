@@ -1,8 +1,9 @@
+import { Pressable } from "@/components/ui/pressable";
 import { useThemeColors } from "@/hooks/use-theme-colors";
 import { FontFamilies } from "@/theme/typography";
 import { Feather } from "@expo/vector-icons";
 import { router } from "expo-router";
-import { Pressable, StyleSheet, Text } from "react-native";
+import { StyleSheet, Text } from "react-native";
 
 export default function AddSubscriptionBtn() {
   const { colors } = useThemeColors();

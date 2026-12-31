@@ -190,7 +190,7 @@ export default function SubscriptionsScreen() {
         contentContainerStyle={{
           paddingHorizontal: 20,
           paddingTop: 12,
-          paddingBottom: 40,
+          paddingBottom: insets.bottom + 32,
           gap: 8,
         }}
         showsVerticalScrollIndicator={false}

@@ -1,7 +1,8 @@
 import { SubscriptionLogo } from "@/components/subscriptions/subscription-logo";
 import { useThemeColors } from "@/hooks/use-theme-colors";
 import type { BrandPreset } from "@/lib/brand-presets";
-import { Pressable, Text, View } from "react-native";
+import { Pressable } from "@/components/ui/pressable";
+import { Text, View } from "react-native";
 
 type Props = {
   suggestions: BrandPreset[];

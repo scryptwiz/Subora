@@ -60,6 +60,9 @@ export async function syncLocalRenewalNotifications(
 
     if (!prefs.enabled) return
 
+    const { status } = await Notifications.getPermissionsAsync()
+    if (status !== 'granted') return
+
     const defaults = cleanOffsets(prefs.reminderOffsets)
     const now = Date.now()
     const active = subs.filter(s => s.active)
@@ -80,21 +83,25 @@ export async function syncLocalRenewalNotifications(
                 daysBefore === 0
                     ? `${s.name} renews today (${dateLabel})`
                     : `${s.name} renews in ${daysBefore} day${daysBefore === 1 ? '' : 's'} (${dateLabel})`
-            await Notifications.scheduleNotificationAsync({
-                identifier: `subora-renewal-${s.id}-${daysBefore}`,
-                content: {
-                    title: daysBefore === 0 ? 'Renewal today' : 'Upcoming renewal',
-                    body,
-                    sound: 'default',
-                    data: { type: DATA_TYPE, subscriptionId: s.id, offsetDays: String(daysBefore) },
-                },
-                trigger: {
-                    type: Notifications.SchedulableTriggerInputTypes.DATE,
-                    date: when,
-                    channelId: Platform.OS === 'android' ? CHANNEL : undefined,
-                },
-            })
-            scheduled += 1
+            try {
+                await Notifications.scheduleNotificationAsync({
+                    identifier: `subora-renewal-${s.id}-${daysBefore}`,
+                    content: {
+                        title: daysBefore === 0 ? 'Renewal today' : 'Upcoming renewal',
+                        body,
+                        sound: 'default',
+                        data: { type: DATA_TYPE, subscriptionId: s.id, offsetDays: String(daysBefore) },
+                    },
+                    trigger: {
+                        type: Notifications.SchedulableTriggerInputTypes.DATE,
+                        date: when,
+                        channelId: Platform.OS === 'android' ? CHANNEL : undefined,
+                    },
+                })
+                scheduled += 1
+            } catch {
+                return
+            }
         }
     }
 }

@@ -1,9 +1,9 @@
+import { Pressable } from "@/components/ui/pressable";
 import { useThemeColors } from "@/hooks/use-theme-colors";
-import React, { useRef, useState } from "react";
+import { useRef, useState } from "react";
 import {
   ActivityIndicator,
   Keyboard,
-  Pressable,
   Text,
   TextInput,
   View,

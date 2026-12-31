@@ -43,25 +43,29 @@ export function usePushRegistration(): void {
             const projectId = Constants.expoConfig?.extra?.eas?.projectId as string | undefined
             if (!projectId) return
 
-            const tokenRes = await Notifications.getExpoPushTokenAsync({ projectId })
-            if (cancelled) return
+            try {
+                const tokenRes = await Notifications.getExpoPushTokenAsync({ projectId })
+                if (cancelled) return
 
-            const expoPushToken = tokenRes.data
-            if (!expoPushToken || lastTokenRef.current === expoPushToken) return
-            lastTokenRef.current = expoPushToken
+                const expoPushToken = tokenRes.data
+                if (!expoPushToken || lastTokenRef.current === expoPushToken) return
+                lastTokenRef.current = expoPushToken
 
-            const { error } = await supabase.from('push_tokens').upsert(
-                {
-                    user_id: userId,
-                    expo_push_token: expoPushToken,
-                    platform: platformLabel(),
-                    updated_at: new Date().toISOString(),
-                },
-                { onConflict: 'user_id,expo_push_token' }
-            )
+                const { error } = await supabase.from('push_tokens').upsert(
+                    {
+                        user_id: userId,
+                        expo_push_token: expoPushToken,
+                        platform: platformLabel(),
+                        updated_at: new Date().toISOString(),
+                    },
+                    { onConflict: 'user_id,expo_push_token' }
+                )
 
-            if (error) {
-                lastTokenRef.current = null
+                if (error) {
+                    lastTokenRef.current = null
+                }
+            } catch {
+                return
             }
         })()
 

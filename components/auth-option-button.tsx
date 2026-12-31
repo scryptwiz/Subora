@@ -1,7 +1,8 @@
+import { Pressable } from "@/components/ui/pressable";
 import { useThemeColors } from "@/hooks/use-theme-colors";
 import { FontAwesome } from "@expo/vector-icons";
 import React from "react";
-import { ActivityIndicator, Pressable, Text } from "react-native";
+import { ActivityIndicator, Text } from "react-native";
 
 type AuthOptionButtonProps = {
   label: string;

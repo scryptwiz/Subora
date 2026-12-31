@@ -1,10 +1,10 @@
+import { Pressable } from "@/components/ui/pressable";
 import { useThemeColors } from "@/hooks/use-theme-colors";
 import { Feather } from "@expo/vector-icons";
 import { useRef, useState } from "react";
 import {
   Modal,
   Platform,
-  Pressable,
   Text,
   useWindowDimensions,
   View,
