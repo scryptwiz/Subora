@@ -18,26 +18,24 @@ function LiquidGlassTabLayout() {
   const router = useRouter();
   return (
     <NativeTabs minimizeBehavior="onScrollDown">
-      <NativeTabs.Trigger name="index">
+      <NativeTabs.Trigger name="index" accessibilityLabel="Home">
         <NativeTabs.Trigger.Label hidden>Home</NativeTabs.Trigger.Label>
         <NativeTabs.Trigger.Icon sf="house.fill" />
       </NativeTabs.Trigger>
 
-      <NativeTabs.Trigger name="subscriptions">
+      <NativeTabs.Trigger
+        name="subscriptions"
+        accessibilityLabel="Subscriptions"
+      >
         <NativeTabs.Trigger.Label hidden>
           Subscriptions
         </NativeTabs.Trigger.Label>
         <NativeTabs.Trigger.Icon sf="list.bullet" />
       </NativeTabs.Trigger>
 
-      <NativeTabs.Trigger name="profile">
-        <NativeTabs.Trigger.Label hidden>Profile</NativeTabs.Trigger.Label>
-        <NativeTabs.Trigger.Icon sf="person.fill" />
-      </NativeTabs.Trigger>
-
       <NativeTabs.Trigger
         name="create"
-        role="search"
+        accessibilityLabel="Add subscription"
         disabled
         listeners={{
           tabPress: () => {
@@ -47,6 +45,11 @@ function LiquidGlassTabLayout() {
       >
         <NativeTabs.Trigger.Label hidden>Create</NativeTabs.Trigger.Label>
         <NativeTabs.Trigger.Icon sf="plus" />
+      </NativeTabs.Trigger>
+
+      <NativeTabs.Trigger name="profile" accessibilityLabel="Profile">
+        <NativeTabs.Trigger.Label hidden>Profile</NativeTabs.Trigger.Label>
+        <NativeTabs.Trigger.Icon sf="person.fill" />
       </NativeTabs.Trigger>
     </NativeTabs>
   );

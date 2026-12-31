@@ -1,6 +1,7 @@
 import { DEFAULT_CURRENCY } from "@/constants/currencies";
 import { usePreferences } from "@/contexts/preferences-context";
 import { useSubscriptions } from "@/contexts/subscriptions-context";
+import { useDetectedDomain } from "@/hooks/use-detected-domain";
 import { useSupabase } from "@/hooks/use-supabase";
 import { saveSubscriptionReminders } from "@/lib/add-subscription/save-reminders";
 import { dateToBillingIso } from "@/lib/billing-date";
@@ -152,6 +153,7 @@ export function BrandPreviewProvider({
   const { displayCurrency, loading: prefsLoading } = usePreferences();
 
   const store = useSubscriptionFormStore();
+  useDetectedDomain();
 
   const editingSubscription = useMemo(
     () =>

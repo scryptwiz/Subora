@@ -1,6 +1,7 @@
 import { DEFAULT_CURRENCY } from "@/constants/currencies";
 import type { BrandPreset } from "@/lib/brand-presets";
 import { deriveDomain } from "@/lib/logo";
+import { knownServiceDomain } from "@/lib/service-domain";
 import type { BillingCycle } from "@/lib/subscriptions";
 import { create } from "zustand";
 
@@ -24,6 +25,8 @@ export interface SubscriptionFormState {
   // Actions
   setName: (name: string) => void;
   setDomainInput: (domain: string) => void;
+  /** Applies an online lookup result, unless the name has changed since. */
+  setDetectedDomain: (forName: string, domain: string) => void;
   setPrice: (price: string) => void;
   setCycle: (cycle: BillingCycle) => void;
   setCurrency: (currency: string) => void;
@@ -38,6 +41,11 @@ export interface SubscriptionFormState {
   handleEmojiSelect: (emoji: string) => void;
   resetForm: () => void;
   hydrateForm: (values: Partial<SubscriptionFormState>) => void;
+}
+
+/** A typed website always wins over one worked out from the name. */
+function resolveDomain(domainInput: string, name: string): string | undefined {
+  return domainInput.trim() || deriveDomain(name) || knownServiceDomain(name);
 }
 
 export const useSubscriptionFormStore = create<SubscriptionFormState>(
@@ -61,15 +69,19 @@ export const useSubscriptionFormStore = create<SubscriptionFormState>(
     setName: (name) =>
       set({
         name,
-        effectiveDomain:
-          get().domainInput.trim() || deriveDomain(name) || undefined,
+        effectiveDomain: resolveDomain(get().domainInput, name),
       }),
     setDomainInput: (domainInput) =>
       set({
         domainInput,
-        effectiveDomain:
-          domainInput.trim() || deriveDomain(get().name) || undefined,
+        effectiveDomain: resolveDomain(domainInput, get().name),
       }),
+    setDetectedDomain: (forName, domain) => {
+      const { name, effectiveDomain } = get();
+      if (name === forName && !effectiveDomain) {
+        set({ effectiveDomain: domain });
+      }
+    },
     setPrice: (price) => set({ price }),
     setCycle: (cycle) => set({ cycle }),
     setCurrency: (currency) => set({ currency }),
@@ -100,8 +112,7 @@ export const useSubscriptionFormStore = create<SubscriptionFormState>(
         set({ name: next });
       }
       set({
-        effectiveDomain:
-          get().domainInput.trim() || deriveDomain(next) || undefined,
+        effectiveDomain: resolveDomain(get().domainInput, next),
       });
     },
     handleEmojiSelect: (emoji) =>
@@ -137,8 +148,7 @@ export const useSubscriptionFormStore = create<SubscriptionFormState>(
             : state.domainInput;
         return {
           ...values,
-          effectiveDomain:
-            nextDomainInput.trim() || deriveDomain(nextName) || undefined,
+          effectiveDomain: resolveDomain(nextDomainInput, nextName),
         };
       }),
   }),

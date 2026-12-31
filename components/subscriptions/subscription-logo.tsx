@@ -1,7 +1,7 @@
 import { useThemeColors } from "@/hooks/use-theme-colors";
 import { initials, logoSources } from "@/lib/logo";
 import { FontFamilies } from "@/theme/typography";
-import { Image, type ImageSource } from "expo-image";
+import { Image } from "expo-image";
 import { useMemo, useState } from "react";
 import { StyleSheet, Text, View } from "react-native";
 
@@ -32,17 +32,17 @@ export function SubscriptionLogo({
   bleed = false,
 }: SubscriptionLogoProps) {
   const { colors } = useThemeColors();
-  const sources = useMemo<ImageSource[]>(
+  const sources = useMemo(
     () => logoSources({ iconSlug, domain }),
     [iconSlug, domain],
   );
-  const [failed, setFailed] = useState(false);
+  const [failedUris, setFailedUris] = useState<string[]>([]);
+  const source = sources.find((s) => !failedUris.includes(s.uri));
 
   const radius = Math.round(size * 0.28);
   const bg = bleed
     ? (tint ?? colors.tertiaryBackground)
     : colors.tertiaryBackground;
-  const showFallback = failed || sources.length === 0;
 
   if (emoji) {
     return (
@@ -81,7 +81,7 @@ export function SubscriptionLogo({
         },
       ]}
     >
-      {showFallback ? (
+      {!source ? (
         <View
           style={[
             styles.logoBg,
@@ -99,11 +99,11 @@ export function SubscriptionLogo({
         </View>
       ) : (
         <Image
-          source={sources}
+          source={source}
           contentFit="contain"
           transition={120}
           cachePolicy="memory-disk"
-          onError={() => setFailed(true)}
+          onError={() => setFailedUris((prev) => [...prev, source.uri])}
           style={{ width: size * 0.62, height: size * 0.62 }}
         />
       )}

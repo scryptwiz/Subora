@@ -29,6 +29,7 @@ import {
   imageScale,
   listRowBackground,
   padding,
+  scrollContentBackground,
   scrollIndicators,
 } from "@expo/ui/swift-ui/modifiers";
 import Constants from "expo-constants";
@@ -67,6 +68,7 @@ export default function ProfileScreenIOS() {
           modifiers={[
             scrollIndicators("hidden"),
             padding({ bottom: isLiquidGlassAvailable() ? 0 : insets.bottom }),
+            scrollContentBackground("hidden"),
             background(colors.background),
           ]}
         >

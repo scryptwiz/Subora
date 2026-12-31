@@ -35,6 +35,7 @@ import {
   onTapGesture,
   opacity,
   pickerStyle,
+  scrollContentBackground,
   scrollIndicators,
   shapes,
   tag,
@@ -100,6 +101,7 @@ function NewSubscriptionForm() {
         <Form
           modifiers={[
             scrollIndicators("hidden"),
+            scrollContentBackground("hidden"),
             background(colors.background),
           ]}
         >

@@ -1,0 +1,10 @@
+appId: com.kelvin.subora
+name: Search shows an empty state for an unknown name
+tags:
+  - safe
+---
+- runFlow: ../subflows/open-app.yaml
+- tapOn: "Subscriptions"
+- tapOn: "Search"
+- inputText: "zzzz no such service"
+- assertVisible: "No matches"

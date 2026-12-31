@@ -50,6 +50,28 @@ bun run android  # Android
 
 ---
 
+## End-to-end tests
+
+UI tests run with [Maestro](https://docs.maestro.dev) against the development build. The flows live in `.maestro/flows`.
+
+```bash
+brew install openjdk@17
+brew tap mobile-dev-inc/tap
+brew trust --formula mobile-dev-inc/tap/maestro
+brew install mobile-dev-inc/tap/maestro
+```
+
+Start Metro with `bun start`, open the app in an iOS simulator, sign in, and add at least one active subscription. Then:
+
+```bash
+bun run test:e2e         # navigation, search, logo lookup, deactivate prompt; saves nothing
+bun run test:e2e:writes  # adds, pauses and deletes a "Maestro E2E" subscription
+```
+
+The second command writes to the signed-in account, so use a test account if you have one. If Metro is not on port 8081, run a flow with `-e DEV_URL=...`.
+
+---
+
 ## Built with
 
 - [Expo](https://expo.dev) + React Native

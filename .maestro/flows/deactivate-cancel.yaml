@@ -1,0 +1,17 @@
+# Needs at least one active subscription. Cancels, so nothing is saved.
+appId: com.kelvin.subora
+name: Swiping right asks before deactivating
+tags:
+  - safe
+---
+- runFlow: ../subflows/open-app.yaml
+- tapOn: "Subscriptions"
+- swipe:
+    from:
+      text: "Edit .*, (Renewal|In ).*"
+    direction: RIGHT
+    duration: 500
+- assertVisible: "Deactivate .*\\?"
+- tapOn: "Cancel"
+- assertNotVisible: "Deactivate .*\\?"
+- assertVisible: "Edit .*, (Renewal|In ).*"

@@ -1,0 +1,19 @@
+# Saves nothing. "Quillbot" needs an internet connection.
+appId: com.kelvin.subora
+name: Typing a service name finds its website and logo
+tags:
+  - safe
+---
+- runFlow: ../subflows/open-app.yaml
+- openLink: "subora://NewSubscription"
+- tapOn: "e.g. Netflix"
+- inputText: "Spotify Family"
+- assertVisible: "spotify.com"
+- eraseText: 20
+- inputText: "Quillbot"
+- extendedWaitUntil:
+    visible: "quillbot.com"
+    timeout: 15000
+- eraseText: 20
+- inputText: "Rent"
+- assertVisible: "Tap the icon to pick an emoji"

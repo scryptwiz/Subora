@@ -8,7 +8,9 @@
     "android": "expo run:android",
     "ios": "expo run:ios",
     "web": "expo start --web",
-    "lint": "expo lint"
+    "lint": "expo lint",
+    "test:e2e": "./scripts/maestro.sh test --include-tags safe .maestro",
+    "test:e2e:writes": "./scripts/maestro.sh test --include-tags writes .maestro"
   },
   "dependencies": {
     "@clerk/expo": "^3.5.2",

@@ -1,0 +1,12 @@
+appId: com.kelvin.subora
+name: Tab bar opens every screen
+tags:
+  - safe
+---
+- runFlow: ../subflows/open-app.yaml
+- tapOn: "Subscriptions"
+- assertVisible: "Services"
+- tapOn: "Profile"
+- assertVisible: "Currency"
+- tapOn: "Add subscription"
+- assertVisible: "Save"

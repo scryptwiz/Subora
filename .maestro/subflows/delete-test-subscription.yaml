@@ -1,0 +1,13 @@
+# Expects the list to be filtered to the test subscription, so it is the first row.
+appId: com.kelvin.subora
+---
+# Starts at 75% to stay clear of Expo's floating dev tools button.
+- swipe:
+    start: "75%,35%"
+    end: "2%,35%"
+    duration: 500
+- assertVisible: "Delete Maestro E2E\\?"
+- tapOn: "Delete"
+- extendedWaitUntil:
+    visible: "No matches"
+    timeout: 15000

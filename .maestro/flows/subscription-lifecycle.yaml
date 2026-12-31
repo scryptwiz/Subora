@@ -1,0 +1,48 @@
+# Writes to the signed-in account: adds "Maestro E2E", then deletes it.
+appId: com.kelvin.subora
+name: Add, deactivate, reactivate and delete a subscription
+tags:
+  - writes
+---
+- runFlow: ../subflows/open-app.yaml
+- tapOn: "Subscriptions"
+- tapOn: "Search"
+- inputText: "Maestro E2E"
+# Clear up after an earlier run that failed part-way.
+- runFlow:
+    when:
+      visible: "Edit Maestro E2E, .*"
+    file: ../subflows/delete-test-subscription.yaml
+- assertVisible: "No matches"
+
+- openLink: "subora://NewSubscription"
+- tapOn: "e.g. Netflix"
+- inputText: "Maestro E2E"
+- tapOn: "0.00"
+- inputText: "1.23"
+- tapOn: "Save"
+- extendedWaitUntil:
+    visible: "Edit Maestro E2E, (Renewal|In ).*"
+    timeout: 15000
+
+- swipe:
+    from:
+      text: "Edit Maestro E2E, .*"
+    direction: RIGHT
+    duration: 500
+- assertVisible: "Deactivate Maestro E2E\\?"
+- tapOn: "Deactivate"
+- extendedWaitUntil:
+    visible: "Edit Maestro E2E, Paused"
+    timeout: 15000
+
+- swipe:
+    from:
+      text: "Edit Maestro E2E, Paused"
+    direction: RIGHT
+    duration: 500
+- extendedWaitUntil:
+    visible: "Edit Maestro E2E, (Renewal|In ).*"
+    timeout: 15000
+
+- runFlow: ../subflows/delete-test-subscription.yaml
