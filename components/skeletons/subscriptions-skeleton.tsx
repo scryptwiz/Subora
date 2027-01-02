@@ -38,7 +38,7 @@ export function SubscriptionsSkeleton() {
         contentContainerStyle={{
           paddingHorizontal: 20,
           paddingTop: 12,
-          paddingBottom: insets.bottom + 32 + 12,
+          paddingBottom: insets.bottom + 32,
           gap: 10,
         }}
         showsVerticalScrollIndicator={false}
